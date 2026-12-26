@@ -1,0 +1,19 @@
+---
+import { fotos, infantil, lineas, texto, textos as T, type Lang } from '../lib/web';
+const { lang } = Astro.props as { lang: Lang }; const x = (a: string, b: string) => (lang === 'es' ? a : b), t = texto(lang), V = lineas(t(T.infantilValores)), f = fotos.mural;
+---
+{infantil && <section class="campo" id="peques" aria-labelledby="peq-t">
+  <div class="marco peq">
+    <div class="peq__txt"><h2 class="titulo" id="peq-t">{t(T.infantilTitulo)}</h2>
+      <p class="entrada">{t(T.infantilTexto)}</p>
+      <a class="boton" href="#primera" data-elige={infantil}>{t(T.infantilBoton)}</a></div>
+    <div class="peq__f vive"><img src={f.src} style={f.pos && `object-position:${f.pos}`} alt={f.alt ? t(f.alt) : x('El mural de Boxeo Garra en la pared de la nave', 'El mural de Boxeo Garra a la paret de la nau')} width={f.w} height={f.h} loading="lazy" /></div>
+    <ul class="peq__v" style={`--l:${V.join('').length};--p:${Math.max(...V.map((v) => v.length), 9)}`}>{V.map((v) => <li>{v}</li>)}</ul>
+  </div>
+</section>}
+<style>
+  .campo.campo { padding-top: 0; } .peq { display: grid; gap: 2rem; } .peq__txt { display: grid; gap: 1.25rem; justify-items: start; align-content: center; order: 1; } .peq__txt .boton { margin: .5rem 0 0 .4rem; }
+  .peq__f { margin-inline: calc(var(--margen) * -1); aspect-ratio: 1.5; clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%); } .peq__f img { width: 100%; height: 100%; object-fit: cover; object-position: 35% 50%; }
+  .peq__v { order: 2; font: 900 min(calc(171vw / var(--p)), 7rem)/.96 var(--f-t); font-stretch: 62%; letter-spacing: -.012em; text-transform: uppercase; }
+  @media (min-width: 60rem) { .peq { grid-template-columns: minmax(0, 6.8fr) minmax(0, 5fr); gap: 4rem clamp(2rem, 5vw, 6rem); } .peq__f { margin-inline: min(calc(var(--margen) * -1), calc(50rem - 50vw)) 0; aspect-ratio: 1.5; clip-path: polygon(0 0, 100% 0, 85% 100%, 0 100%); } .peq__txt .titulo { font-size: clamp(3rem, 5.05vw, 5.75rem); } .peq__v { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: .4em; font-size: min(calc(176vw / var(--l)), 4.5rem); } }
+</style>

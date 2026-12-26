@@ -1,0 +1,7 @@
+---
+import Layout from '../../layouts/Layout.astro'; import Portada from '../Portada.astro'; import Disciplinas from '../Disciplinas.astro'; import Clases from '../Clases.astro'; import Peques from '../Peques.astro'; import Primera from '../Primera.astro'; import Final from '../Final.astro';
+import { negocio, texto, textos, type Lang } from '../../lib/web'; const { lang } = Astro.props as { lang: Lang }; const t = texto(lang);
+---
+<Layout {lang} ruta="inicio" title={`${t(textos.seoTitulo)} | ${negocio.nombre}`} description={t(textos.seoTexto)}>
+  <Portada {lang} /><Disciplinas {lang} /><Clases {lang} /><Peques {lang} /><Primera {lang} /><Final {lang} />
+</Layout>

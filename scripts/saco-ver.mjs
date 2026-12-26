@@ -1,0 +1,9 @@
+// Golpea el saco 3D y guarda fotogramas. Uso: node scripts/saco-ver.mjs [url]
+import { chromium } from 'playwright'; import sharp from 'sharp'; const u = process.argv[2] ?? 'http://localhost:4388', b = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=d3d11'] });
+await Promise.all([['pc', 1440, 900], ['movil', 390, 844]].map(async ([n, w, h]) => {
+  const p = await (await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 })).newPage(); p.on('console', (m) => m.type() !== 'debug' && console.log(n, m.type(), m.text().slice(0, 300))); p.on('pageerror', (e) => console.log(n, 'ERROR', e.message));
+  await p.goto(u, { waitUntil: 'load' }); const ok = await p.waitForSelector('.con3d', { timeout: 15000 }).then(() => 1, () => 0); console.log(n, '3D', ok); await p.waitForTimeout(1500);
+  const c = await p.locator('[data-saco]').boundingBox(), s = await sharp(await p.screenshot()).metadata(), clip = { x: Math.max(0, c.x - 130), y: 0, width: Math.min(c.width + 260, w - Math.max(0, c.x - 130)), height: Math.min(h, c.y + c.height + 80) }, T = [];
+  T.push(await p.screenshot({ clip })); const quieto = () => p.waitForFunction(() => window.garraSaco.angulo < .05, null, { timeout: 9000 }).catch(() => {}); for (const [fx, fy, ms] of [[.5, .5, 60], [.15, .35, 60], [.85, .7, 60], [.5, .3, 500]]) { await p.mouse.click(c.x + c.width * fx, c.y + c.height * fy); await p.waitForTimeout(ms); console.log(n, 'hundido', await p.evaluate(() => window.garraSaco?.hundido.toFixed(3))); T.push(await p.screenshot({ clip })); await p.waitForTimeout(1500); await quieto(); }
+  const m = await sharp(T[0]).metadata(); await sharp({ create: { width: m.width * T.length, height: m.height, channels: 3, background: '#0a0' } }).composite(T.map((input, i) => ({ input, left: i * m.width, top: 0 }))).jpeg().toFile(`auditoria/saco-${n}.jpg`); console.log(n, await p.locator('[data-cuenta]').textContent());
+})); await b.close();

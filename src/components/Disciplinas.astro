@@ -1,0 +1,32 @@
+---
+import { disciplinas, nombres, texto, textos, type Lang } from '../lib/web';
+const { lang } = Astro.props as { lang: Lang }; const es = lang === 'es', x = (a: string, b: string) => (es ? a : b), t = texto(lang);
+const D = disciplinas.filter((d) => !d.infantil && (d.muneco || d.foto)), nom = (id: string) => nombres[id][lang], enFrase = (s: string) => (/^[A-Z0-9]{2,}$/.test(s) ? s : s.toLowerCase());
+---
+<section class="campo" id="que-se-entrena" aria-labelledby="dis-t">
+  <div class="marco dis" data-dis>
+    <h2 class="titulo" id="dis-t">{t(textos.disciplinasTitulo)}</h2>
+    <div class="fig" role="img" aria-label={x('Muñeco de entreno que enseña en rojo con qué se golpea o se agarra', 'Ninot d’entrenament que mostra en vermell amb què es colpeja o s’agafa')}>{D.map((d, i) => <img src={d.foto?.src ?? `/img/m-${d.muneco}.webp`} alt="" width="1000" height="1000" loading="lazy" data-pose={d.id} data-muneco={d.foto ? undefined : d.muneco} class:list={[i === 0 && 'si', d.foto && 'foto']} />)}</div>
+    <div role="tablist" aria-label={x('Disciplinas', 'Disciplines')} class="tabs">{D.map(({ id }, i) => <button type="button" role="tab" id={`t-${id}`} aria-controls={`p-${id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i ? -1 : 0} data-id={id}>{nom(id)}</button>)}</div>
+    <div class="paneles">{D.map(({ id, ...d }, i) => <div role="tabpanel" id={`p-${id}`} aria-labelledby={`t-${id}`} hidden={i > 0}><h3 class="titulo titulo--m">{t(d.titular)}</h3><p class="entrada">{t(d.texto)}</p><a class="boton" href="#primera" data-elige={id}>{x('Quiero probar', 'Vull provar')} {enFrase(nom(id))}</a></div>)}</div>
+  </div>
+</section>
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-dis]')!, tabs = [...raiz.querySelectorAll<HTMLButtonElement>('[role=tab]')], poses = [...raiz.querySelectorAll<HTMLImageElement>('[data-pose]')];
+  const elige = (b: HTMLButtonElement, foco = false) => { tabs.forEach((t) => { const si = t === b; t.setAttribute('aria-selected', String(si)); t.tabIndex = si ? 0 : -1; document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !si; }); poses.forEach((p) => p.classList.toggle('si', p.dataset.pose === b.dataset.id)); if (foco) b.focus(); };
+  tabs.forEach((b, i) => { b.addEventListener('click', () => elige(b)); b.addEventListener('keydown', (e) => { const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (k) { e.preventDefault(); elige(tabs[(i + k + tabs.length) % tabs.length], true); } }); });
+</script>
+<style>
+  .fig .foto { mask: none; object-fit: cover; clip-path: polygon(12% 8%, 96% 8%, 88% 92%, 4% 92%); } .campo { overflow: clip; } .fig img { mask: linear-gradient(90deg, #0000, #000 14% 86%, #0000), linear-gradient(0deg, #0000, #000 9%); mask-composite: intersect; } .dis { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; } .fig { position: relative; aspect-ratio: 1; width: min(100% + 3rem, 30rem); margin: -1rem auto -1.5rem; justify-self: center; } .fig img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform: translateX(6%) scale(.97); transition: opacity .18s, transform .4s var(--sale); } .fig .si { opacity: 1; transform: none; }
+  .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; } .tabs button { min-height: 3.4rem; padding: .4rem .9rem; text-align: left; font: 900 1.5rem/1 var(--f-t); font-stretch: 65%; text-transform: uppercase; background: var(--papel-2); }
+  .tabs button[aria-selected='true'] { background: var(--tinta); color: var(--papel); }
+  .paneles { margin-top: .75rem; } .paneles > div { display: grid; gap: 1rem; justify-items: start; } .paneles .boton { margin: .5rem 0 0 .4rem; }
+  @media (max-width: 59.99rem) { .fig { aspect-ratio: 1.22; width: min(100% + 1rem, 25rem); margin: -1rem auto -.75rem; overflow: clip; } .fig img { height: auto; aspect-ratio: 1; inset: auto 0 0; } .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fig [data-muneco='musculacion'] { width: 82%; left: 9%; } .tabs button { min-height: 3.1rem; padding: .4rem .3rem; text-align: center; font-size: clamp(.9375rem, 4.4vw, 1.5rem); } }
+  @media (min-width: 60rem) {
+    .paneles .boton { padding-inline: 1.35rem; } .paneles > div { grid-template-columns: minmax(0, 1fr); }
+    .dis { grid-template-columns: minmax(0, 4.2fr) minmax(0, 5.4fr) minmax(0, 3.4fr); column-gap: clamp(1rem, 2vw, 3rem); row-gap: 1.5rem; align-items: center; } h2 { grid-column: 1 / -1; }
+    .tabs { grid-template-columns: 1fr; gap: 0; order: 1; justify-items: start; } .fig { order: 2; width: 118%; margin: -4rem -9%; } .paneles { order: 3; margin: 0; min-height: 21rem; display: grid; align-items: center; }
+    .tabs button, .tabs button[aria-selected='true'] { position: relative; isolation: isolate; background: none; min-height: 0; padding: .08em .3em .08em .16em; margin-left: -.16em; font-size: clamp(3rem, 5.4vw, 6rem); letter-spacing: -.012em; color: #857d7c; transition: color .2s; } .tabs button::before { content: ''; position: absolute; z-index: -1; inset: .06em 0 .1em; background: var(--tinta); transform: skewX(-12deg) scaleX(0); transform-origin: 0 50%; transition: transform .35s var(--sale); }
+    .tabs button[aria-selected='true'] { color: var(--papel); } .tabs button[aria-selected='true']::before { transform: skewX(-12deg); } .tabs button:not([aria-selected='true']):hover { color: var(--tinta); }
+  }
+</style>

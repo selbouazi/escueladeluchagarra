@@ -1,0 +1,17 @@
+---
+// Redes rellenas en el panel. Si no hay ninguna, no pinta nada.
+import { redes } from '../lib/web';
+const { clase = '' } = Astro.props as { clase?: string };
+const I: Record<string, string> = {
+  instagram: '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="17.3" cy="6.7" r="1.4"/>',
+  facebook: '<path d="M13.7 22v-8.4h2.9l.5-3.6h-3.4V7.8c0-1 .4-1.7 1.8-1.7h1.8V2.9c-.4-.1-1.4-.2-2.6-.2-2.7 0-4.5 1.6-4.5 4.6V10H7.2v3.6h3V22z"/>',
+  tiktok: '<path d="M16.2 2h-3.4v13.4a2.7 2.7 0 1 1-2.7-2.7c.3 0 .5 0 .8.1V9.300a6.200 6.200 0 1 0 5.300 6.100V8.700a7.600 7.600 0 0 0 4.300 1.300V6.600A4.300 4.300 0 0 1 16.200 2z"/>',
+  youtube: '<path fill-rule="evenodd" d="M5 5h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zm5 3.700v6.600l5.600-3.300z"/>',
+  x: '<path d="M3 3h5.200l4.300 6L17.800 3h2.500l-6.700 7.700L21.300 21h-5.200l-4.700-6.500L5.700 21H3.200l7.100-8.200zm3.700 1.900 10.300 14.200h1.400L8.100 4.900z"/>',
+};
+---
+{redes.length > 0 && <ul class:list={['redes', clase]}>{redes.map((r) => <li><a href={r.url} rel="noopener me" data-red={r.id}><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" set:html={I[r.id]} /><span>{r.nombre}</span></a></li>)}</ul>}
+<style>
+  .redes { display: flex; flex-wrap: wrap; gap: .5rem 1rem; padding-left: .3rem; } a { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: .6rem; min-height: 3rem; padding: .5rem 1.25rem; font: 900 1.25rem/1 var(--f-t); font-stretch: 70%; text-transform: uppercase; text-decoration: none; color: var(--texto); transition: color .15s; }
+  a::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--paso); transform: skewX(-12deg); transition: background-color .15s; } a:hover { color: var(--fondo); } a:hover::before { background: var(--texto); }
+</style>

@@ -1,0 +1,7 @@
+{
+  "_ayuda": "Proyecto de Sanity del panel. El projectId sale al crear el proyecto (LEEME.md) y no es secreto. Si se vacía, la web usa src/data/contenido.json.",
+  "projectId": "tzaw1yph",
+  "dataset": "production",
+  "studioHost": "garra-bellvei",
+  "webUrl": ""
+}

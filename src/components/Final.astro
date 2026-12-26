@@ -1,0 +1,37 @@
+---
+// Cronómetro (enlace), opiniones y cómo llegar.
+import Redes from './Redes.astro'; import { fotos, texto, textos as T, negocio as n, rutas, horario, direccion, type Lang } from '../lib/web';
+const { lang } = Astro.props as { lang: Lang }; const es = lang === 'es', x = (a: string, b: string) => (es ? a : b), v = n.valoracion, t = texto(lang), f = fotos.ring;
+const { lat, lng } = n.coordenadas;
+---
+<section class="campo opis" aria-labelledby="opi-t"><div class="marco opi"><div class="opi__f vive"><img src={f.src} srcset={`${f.peq} 800w, ${f.src} 1300w`} sizes="(max-width: 59.99rem) 100vw, 50vw" style={f.pos && `object-position:${f.pos}`} alt="" width={f.w} height={f.h} loading="lazy" /></div><div class="opi__t">
+  <h2 class="titulo" id="opi-t">{t(T.opinionesTitulo)}</h2>
+  {T.opiniones.map((o: any) => <figure><blockquote lang="es"><p>«{o.texto}»</p></blockquote><figcaption>{o.autor ? `${o.autor}, ` : ''}{o.autor ? x('en Google', 'a Google') : x('Opinión en Google', 'Opinió a Google')}</figcaption></figure>)}
+  <p class="opi__pie">{x(`Nota media: ${v.media.toLocaleString('es')} sobre 5.`, `Nota mitjana: ${v.media.toLocaleString('ca')} sobre 5.`)} <a href={n.googleMapsUrl} rel="noopener">{x('Leer todas en Google', 'Llegir-les totes a Google')}</a></p>
+</div></div></section>
+<section class="campo negro crs" aria-labelledby="cro-t"><div class="marco cro">
+  <button type="button" class="cro__b" data-asalto data-para={x('Toca para parar', 'Toca per aturar')} data-ya={x('Tiempo', 'Temps')}><span class="cro__n" data-n>3:00</span><span class="cro__t" data-t>{x('Toca y empieza un asalto', 'Toca i comença un assalt')}</span></button>
+  <div><h2 class="titulo" id="cro-t">{t(T.cronometroTitulo)}</h2><p class="entrada">{t(T.cronometroTexto)}</p><a class="boton" href={rutas.cronometro[lang]}>{x('Abrir el cronómetro', 'Obrir el cronòmetre')}</a></div>
+</div></section>
+<section class="campo" id="donde" aria-labelledby="don-t"><div class="marco don">
+  <div class="don__txt"><h2 class="titulo" id="don-t">{t(T.dondeTitulo)}</h2>
+    <p class="entrada">{direccion}. {t(T.dondeTexto).replace(/N-340/g, 'N\u2060-\u2060340')}</p>
+    <dl class="lineas">{horario(lang).map(([d, h]) => <div><dt>{d}</dt><dd>{h}</dd></div>)}</dl><p class="don__est" data-estado></p>
+    <div class="botones"><a class="boton" href={n.googleDestino} rel="noopener">{x('Cómo llegar', 'Com arribar-hi')}</a></div><Redes /></div>
+  <div class="mapa negro" data-caja><img src={fotos.escudo.src} alt="" width={fotos.escudo.w} height={fotos.escudo.h} loading="lazy" /><p class="mapa__c">{n.direccion.calle.replace(", ", ",\u00a0")}<br />{n.direccion.localidad}</p><button type="button" class="boton" data-mapa={`https://maps.google.com/maps?q=${lat},${lng}&z=16&hl=${lang}&output=embed`}>{x('Ver el mapa aquí', 'Veure el mapa aquí')}</button><p>{x('El mapa es de Google y usa sus cookies.', 'El mapa és de Google i fa servir les seves galetes.')} <a href={rutas.cookies[lang]}>{x('Política de cookies', 'Política de galetes')}</a></p></div>
+</div></section>
+<script>
+  // Un asalto de verdad sin salir de la portada; el cronómetro completo está en su página
+  const as = document.querySelector<HTMLButtonElement>('[data-asalto]')!, num = as.querySelector('[data-n]')!, txt = as.querySelector('[data-t]')!, crs = as.closest<HTMLElement>('.crs')!, ini = txt.textContent!; let fin = 0, reloj = 0;
+  const para = (t = ini) => { clearInterval(reloj); reloj = 0; num.textContent = '3:00'; txt.textContent = t; crs.classList.remove('rojo'); crs.classList.add('negro'); };
+  as.addEventListener('click', () => { if (reloj) return para(); fin = Date.now() + 180000; crs.classList.replace('negro', 'rojo'); txt.textContent = as.dataset.para!; reloj = window.setInterval(() => { const s = Math.ceil((fin - Date.now()) / 1000); if (s <= 0) return para(as.dataset.ya); num.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 200); });
+  document.querySelector<HTMLButtonElement>('[data-mapa]')?.addEventListener('click', (e) => { const b = e.currentTarget as HTMLButtonElement, i = document.createElement('iframe'); i.src = b.dataset.mapa!; i.title = 'Google Maps'; i.referrerPolicy = 'no-referrer-when-downgrade'; document.querySelector('[data-caja]')!.replaceChildren(i); i.focus(); });
+</script>
+<style>
+  .cro { display: grid; gap: 1.5rem; } .cro > div { display: grid; gap: 1.5rem; justify-items: start; } .cro .boton { margin-left: .4rem; } .crs { transition: background-color .2s; } .crs.rojo .boton { --b: var(--papel); --bt: var(--tinta); --bh: var(--tinta); --bth: var(--papel); } .cro__b { display: grid; gap: 1.5rem; justify-items: start; text-align: left; } .cro__t { font: 900 1.375rem/1 var(--f-t); font-stretch: 70%; word-spacing: .12em; text-transform: uppercase; } .cro__t::before { content: '▶'; font-size: .8em; margin-right: .5em; } .rojo .cro__t::before { content: '■'; } .cro__n { display: block; font: 900 min(54vw, 20rem)/.8 var(--f-t); font-stretch: 62%; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .opis { overflow: clip; } @media (max-width: 59.99rem) { .campo.opis { padding-top: 0; } .opi__f { clip-path: none !important; } } .opi { display: grid; gap: 2.5rem; } .opi__t { display: grid; gap: 2.25rem; } .opi__f { margin-inline: calc(var(--margen) * -1); aspect-ratio: 1.3; clip-path: polygon(0 0, 100% 12%, 100% 100%, 0 100%); } .opi__f img { width: 100%; height: 100%; object-fit: cover; object-position: 90% 60%; }
+  figure { display: grid; gap: .6rem; align-content: start; } blockquote p { font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2rem); line-height: 1.3; font-weight: 500; } figcaption, .opi__pie { color: var(--suave); }
+  .don { display: grid; gap: 2.5rem; } .don__txt { display: grid; gap: 1.5rem; align-content: start; } .don__est { font: 900 1.875rem/1 var(--f-t); font-stretch: 68%; text-transform: uppercase; }
+  .mapa { position: relative; overflow: clip; background: var(--tinta); color: var(--papel); min-height: 24rem; display: grid; align-content: end; justify-items: start; gap: 1.1rem; padding: clamp(1.5rem, 3vw, 2.75rem); } .mapa > :not(img) { position: relative; } .mapa img { position: absolute; top: -12%; right: -14%; width: min(80%, 30rem); height: auto; opacity: .34; } .mapa__c { font: 900 clamp(2rem, 4.4vw, 5rem)/.95 var(--f-t); font-stretch: 62%; word-spacing: .12em; text-transform: uppercase; } .mapa .boton { margin-left: .4rem; } .mapa > p:last-child { font-size: .9375rem; color: var(--suave); } .mapa :global(iframe) { border: 0; width: 100%; height: 100%; min-height: 28rem; } .mapa:has(iframe) { padding: 0; display: block; }
+  @media (min-width: 60rem) { .cro__n { font-size: clamp(14rem, 30vw, 32rem); } .cro { grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(3rem, 6vw, 7rem); align-items: center; } .opi { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: clamp(2rem, 4vw, 5rem); align-items: center; } .opi__f { order: 2; margin-inline: 0 min(calc(var(--margen) * -1), calc(50rem - 50vw)); aspect-ratio: 1.12; clip-path: polygon(20% 0, 100% 0, 100% 100%, 0 100%); } .don { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: clamp(2rem, 4vw, 5rem); } }
+</style>

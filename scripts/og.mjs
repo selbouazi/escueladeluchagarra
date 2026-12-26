@@ -1,0 +1,4 @@
+// Imagen al compartir el enlace: la propia portada. Uso: con la web en marcha, node scripts/og.mjs
+import { chromium } from 'playwright'; import sharp from 'sharp'; const b = await chromium.launch({ channel: 'chrome' });
+await Promise.all([['es', '/'], ['ca', '/ca/']].map(async ([l, r]) => { const p = await (await b.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2, reducedMotion: 'reduce' })).newPage(); await p.goto((process.argv[2] ?? 'http://localhost:4388') + r, { waitUntil: 'networkidle' });
+  await p.waitForSelector('.con3d'); await p.addStyleTag({ content: '.cab,.botones,.cuenta,.banda,astro-dev-toolbar{display:none!important}.portada{--alto:630px!important;height:630px}' }); await p.waitForTimeout(500); await sharp(await p.screenshot()).resize(1200).jpeg({ quality: 84, mozjpeg: true }).toFile(`public/img/compartir-${l}.jpg`); })); await b.close();

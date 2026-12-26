@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+auditoria/
+blender/salida/
+.taste-skill/
+studio/dist/
+studio/.sanity/
+# El repo es público: lo de vender la web, las notas y las fotos originales se quedan en el ordenador
+venta/
+docs/
+originales/

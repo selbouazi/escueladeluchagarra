@@ -1,0 +1,24 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
+import web from './src/data/web.json' with { type: 'json' };
+import contenido from './src/data/contenido.json' with { type: 'json' };
+
+// Dominio definitivo. Vacío hasta que se registre uno.
+const DOMINIO = '';
+// Mientras es propuesta vale la dirección donde esté subida: $env:SITIO='https://…'; npm run build
+const { SITIO, CF_PAGES_URL, VERCEL_PROJECT_PRODUCTION_URL: V } = process.env;
+const site = (web.publicado && DOMINIO) || SITIO || (V && `https://${V}`) || CF_PAGES_URL || 'http://localhost:4321';
+
+const { contacto, clases } = contenido;
+if (web.publicado && process.argv.includes('build')) {
+  const falta = [
+    !DOMINIO && 'el dominio (DOMINIO, en astro.config.mjs)', !contacto.whatsapp && 'el WhatsApp donde llegan las peticiones',
+    !clases.confirmado && 'confirmar el horario de clases (en el panel)', !(contacto.legal.titular && contacto.legal.nif && contacto.legal.domicilio) && 'los datos del aviso legal',
+  ].filter(Boolean);
+  if (falta.length) throw new Error(`Para publicar falta: ${falta.join('; ')}.`);
+}
+export default defineConfig({
+  site, trailingSlash: 'always', devToolbar: { enabled: false }, build: { inlineStylesheets: 'always' },
+  integrations: [sitemap({ i18n: { defaultLocale: 'es', locales: { es: 'es-ES', ca: 'ca-ES' } }, filter: (u) => !/propuesta|proposta/.test(u) })],
+});

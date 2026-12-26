@@ -1,0 +1,58 @@
+---
+import Layout from '../../layouts/Layout.astro'; import type { Lang } from '../../lib/web';
+const { lang } = Astro.props as { lang: Lang }; const es = lang === 'es', x = (a: string, b: string) => (es ? a : b);
+const M: [string, number, number, number][] = [[x('Boxeo', 'Boxa'), 3, 180, 60], ['Muay thai', 5, 180, 120], ['MMA', 3, 300, 60], [x('Suave', 'Suau'), 4, 120, 60]];
+const tx = { listo: x('Preparados', 'Preparats'), asalto: x('Asalto', 'Assalt'), de: 'de', desc: x('Descanso', 'Descans'), fin: x('Terminado. Buen trabajo.', 'Acabat. Bona feina.'), emp: x('Empezar', 'Començar'), pau: x('Pausar', 'Pausar'), seg: x('Seguir', 'Continuar'), total: x('En total,', 'En total,'), min: 'min' };
+---
+<Layout {lang} ruta="cronometro" title={x('Cronómetro de asaltos para boxeo y MMA | Escuela Lucha Garra', 'Cronòmetre d’assalts per a boxa i MMA | Escuela Lucha Garra')} description={x('Cronómetro de asaltos gratis, con campana, descansos y aviso de los últimos diez segundos. Para boxeo, muay thai y MMA, desde el móvil.', "Cronòmetre d'assalts gratis, amb campana, descansos i avís dels últims deu segons. Per a boxa, muay thai i MMA, des del mòbil.")}>
+  <section class="cr" data-cr data-fase="listo" data-tx={JSON.stringify(tx)}><div class="marco cr__f">
+    <h1>{x('Cronómetro de asaltos', "Cronòmetre d'assalts")}</h1>
+    <p class="fase" data-fase-t aria-live="assertive">{tx.asalto} 1 de 3</p><p class="reloj" data-reloj role="timer">3:00</p>
+    <div class="mandos"><button type="button" class="ir" data-ir>{tx.emp}</button><button type="button" data-cero>{x('A cero', 'A zero')}</button><button type="button" data-son aria-pressed="true">{x('Campana', 'Campana')}</button></div>
+    <div class="modos" role="group" aria-label={x('Modos', 'Modes')}>{M.map(([m, r, a, d], i) => <button type="button" aria-pressed={i ? 'false' : 'true'} data-m={`${r},${a},${d}`}><b>{m}</b> <span>{r} × {a / 60} min</span></button>)}</div>
+    <div class="aj">{[['r', x('Asaltos', 'Assalts'), 1], ['a', x('Duración', 'Durada'), 30], ['d', x('Descanso', 'Descans'), 15]].map(([k, t, p]) => <div role="group" aria-label={String(t)}><span>{t}</span><button type="button" data-k={k} data-p={-p} aria-label={`${t}: ${x('menos', 'menys')}`}>−</button><output data-o={k}></output><button type="button" data-k={k} data-p={p} aria-label={`${t}: ${x('más', 'més')}`}>+</button></div>)}</div>
+    <p data-total></p>
+  </div></section>
+</Layout>
+<script>
+  const z = document.querySelector<HTMLElement>('[data-cr]')!, T = JSON.parse(z.dataset.tx!), q = <E extends HTMLElement>(s: string) => z.querySelector<E>(s)!, R = q('[data-reloj]'), F = q('[data-fase-t]'), B = q<HTMLButtonElement>('[data-ir]'), S = q<HTMLButtonElement>('[data-son]');
+  const L: Record<string, [number, number]> = { r: [1, 20], a: [30, 600], d: [0, 300] }; let c: Record<string, number> = { r: 3, a: 180, d: 60 };
+  try { const g = JSON.parse(localStorage.getItem('garra-crono') ?? 'null'); if (g && Object.keys(L).every((k) => g[k] >= L[k][0] && g[k] <= L[k][1])) c = g; } catch {}
+  let fase = 'listo', n = 1, fin = 0, queda = 0, corre = false, son = true, aviso = false, id = 0, ctx: AudioContext | undefined, wl: any;
+  const mm = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  // Campana: parciales inarmónicos que se apagan a distinta velocidad
+  const campana = (veces: number, vol = .5) => { if (!son || !ctx) return; for (let v = 0; v < veces; v++) [[1, 1, 1.6], [2.76, .6, 1], [5.4, .35, .5], [8.9, .2, .25]].forEach(([k, g, d]) => { const o = ctx!.createOscillator(), a = ctx!.createGain(), t = ctx!.currentTime + v * .32; o.frequency.value = 620 * k; a.gain.setValueAtTime(vol * g * .5, t); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a).connect(ctx!.destination); o.start(t); o.stop(t + d); }); };
+  const tac = () => { if (!son || !ctx) return; [0, .16].forEach((s) => { const o = ctx!.createOscillator(), a = ctx!.createGain(), t = ctx!.currentTime + s; o.type = 'square'; o.frequency.value = 1100; a.gain.setValueAtTime(.12, t); a.gain.exponentialRampToValueAtTime(.0001, t + .07); o.connect(a).connect(ctx!.destination); o.start(t); o.stop(t + .08); }); };
+  const vela = async (si: boolean) => { try { if (si) wl = await (navigator as any).wakeLock?.request('screen'); else { await wl?.release(); wl = undefined; } } catch {} };
+  const titulo = () => fase === 'pre' ? T.listo : fase === 'desc' ? T.desc : fase === 'fin' ? T.fin : `${T.asalto} ${n} ${T.de} ${c.r}`;
+  const pinta = () => { const s = fase === 'listo' ? c.a : Math.max(0, Math.ceil(queda / 1000)), t = titulo(); R.textContent = mm(s); if (F.textContent !== t) F.textContent = t; z.dataset.fase = fase === 'asalto' && s <= 10 ? 'ultimos' : fase; z.toggleAttribute('data-corre', corre); B.textContent = corre ? T.pau : fase === 'listo' || fase === 'fin' ? T.emp : T.seg; };
+  const ajustes = () => { q('[data-o=r]').textContent = String(c.r); q('[data-o=a]').textContent = mm(c.a); q('[data-o=d]').textContent = mm(c.d); const m = Math.round((c.r * c.a + (c.r - 1) * c.d) / 6) / 10; q('[data-total]').textContent = `${T.total} ${m.toLocaleString(document.documentElement.lang)} ${T.min}`; z.querySelectorAll<HTMLElement>('[data-m]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === `${c.r},${c.a},${c.d}`))); };
+  const entra = (f: string, s: number, desde: number) => { fase = f; aviso = false; fin = desde + s * 1000; };
+  const tic = () => {
+    if (!corre) return; const t = Date.now();
+    while (corre && t >= fin) { const f = fin;
+      if (fase === 'pre' || fase === 'desc') { if (fase === 'desc') n++; entra('asalto', c.a, f); campana(1); }
+      else if (n >= c.r) { fase = 'fin'; corre = false; campana(3); vela(false); }
+      else if (c.d) { entra('desc', c.d, f); campana(2); } else { n++; entra('asalto', c.a, f); campana(1); } }
+    queda = fase === 'fin' ? 0 : fin - t; if (fase === 'asalto' && queda <= 10000 && !aviso) { aviso = true; tac(); } pinta();
+  };
+  const cero = () => { corre = false; fase = 'listo'; n = 1; clearInterval(id); vela(false); pinta(); ajustes(); };
+  B.addEventListener('click', () => { ctx ??= new AudioContext(); ctx.resume(); clearInterval(id); if (corre) { corre = false; queda = fin - Date.now(); vela(false); pinta(); return; } if (fase === 'listo' || fase === 'fin') { n = 1; entra('pre', 10, Date.now()); } else fin = Date.now() + queda; corre = true; vela(true); id = window.setInterval(tic, 100); tic(); });
+  q('[data-cero]').addEventListener('click', cero); S.addEventListener('click', () => { son = !son; S.setAttribute('aria-pressed', String(son)); });
+  const pon = () => { try { localStorage.setItem('garra-crono', JSON.stringify(c)); } catch {} cero(); };
+  z.querySelectorAll<HTMLElement>('[data-m]').forEach((b) => b.addEventListener('click', () => { const [r, a, d] = b.dataset.m!.split(',').map(Number); c = { r, a, d }; pon(); }));
+  z.querySelectorAll<HTMLElement>('[data-k]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.k!; c[k] = Math.min(L[k][1], Math.max(L[k][0], c[k] + +b.dataset.p!)); pon(); }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && corre) vela(true); });
+  cero();
+</script>
+<style>
+  .cr { --fondo: var(--tinta); --paso: var(--tinta-2); --texto: var(--papel); --foco: var(--papel); background: var(--fondo); color: var(--texto); min-height: calc(100svh - var(--cab) - var(--barra)); display: grid; align-items: center; padding-block: 1.5rem 2rem; transition: background-color .2s; }
+  .cr[data-fase='asalto'] { --fondo: var(--rojo); --paso: var(--rojo-2); } .cr[data-fase='ultimos'] { --fondo: var(--papel); --paso: var(--papel-2); --texto: var(--tinta); --foco: var(--tinta); } .cr[data-fase='desc'] { --fondo: #453d3d; --paso: #5a5151; }
+  .cr__f { display: grid; justify-items: center; gap: 1rem; text-align: center; } h1 { font-weight: 700; font-size: 1.125rem; } .fase { font: 900 clamp(2rem, 6vw, 3.5rem)/1 var(--f-t); font-stretch: 65%; text-transform: uppercase; }
+  .reloj { font: 900 min(54vw, 54svh, 38rem)/.84 var(--f-t); font-stretch: 62%; letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  button { min-height: 3rem; min-width: 3rem; padding: .5rem 1.1rem; font-weight: 600; background: var(--paso); } .marco { position: relative; } .mandos button { position: relative; isolation: isolate; background: none; min-height: 4rem; padding-inline: 1.6rem; font: 900 1.375rem/1 var(--f-t); font-stretch: 70%; text-transform: uppercase; } .mandos button::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--paso); transform: skewX(-12deg); } .mandos .ir { color: var(--fondo); min-width: 12rem; font-size: 1.75rem; } .mandos .ir::before { background: var(--texto); } .modos b { font: 900 1.25rem/1.1 var(--f-t); font-stretch: 70%; text-transform: uppercase; }
+  @media (max-width: 40rem) { .cr { padding-top: 2.75rem; } .mandos .ir { flex: 1 0 80%; } .mandos button:not(.ir) { flex: 1 0 40%; } .mandos { gap: .6rem 1rem; width: min(100%, 20rem); } }
+  .mandos, .modos, .aj { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; } .modos button { display: grid; line-height: 1.25; min-width: 8.5rem; } .modos span { font-weight: 500; } .modos [aria-pressed='true'] { background: var(--texto); color: var(--fondo); }
+  [data-son][aria-pressed='false'] { text-decoration: line-through; text-decoration-thickness: 3px; } .aj { gap: .75rem 2.5rem; } .aj > div { display: flex; align-items: center; gap: .5rem; } .aj span { min-width: 5.5rem; text-align: right; font-weight: 600; } output { min-width: 3.5rem; font-weight: 800; font-size: 1.25rem; font-variant-numeric: tabular-nums; } .aj button { font-size: 1.375rem; padding: 0; }
+  .cr[data-corre] :is(.modos, .aj, [data-total], h1) { visibility: hidden; }
+</style>

@@ -1,0 +1,22 @@
+{
+  "name": "garra-panel",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Panel de Escuela Lucha Garra (Sanity Studio): horarios, clases, disciplinas, textos, fotos, contacto y redes.",
+  "scripts": {
+    "dev": "node sanity.mjs dev",
+    "build": "node sanity.mjs build",
+    "deploy": "node sanity.mjs deploy",
+    "validar": "node sanity.mjs schema validate",
+    "cargar": "node sanity.mjs dataset import carga/garra.ndjson production --missing"
+  },
+  "dependencies": {
+    "@sanity/icons": "^5.4.1",
+    "@sanity/locale-es-es": "^1.2.41",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.1.0",
+    "styled-components": "^6.7.0"
+  }
+}

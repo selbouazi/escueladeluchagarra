@@ -1,0 +1,416 @@
+{
+  "contacto": {
+    "nombre": "Escuela Lucha Garra",
+    "otroNombre": "Garra Escuela de Lucha",
+    "telefono": "690 07 60 67",
+    "whatsapp": "",
+    "email": "",
+    "calle": "Avinguda Bellvei, 11",
+    "codigoPostal": "43719",
+    "localidad": "Bellvei",
+    "provincia": "Tarragona",
+    "lat": 41.2334594,
+    "lng": 1.5623767,
+    "mapaUrl": "https://www.google.com/maps/search/?api=1&query=Escuela+Lucha+Garra+Bellvei&query_place_id=ChIJM5HWT1SKoxIR1373BViPWxY",
+    "comoLlegarUrl": "https://www.google.com/maps/dir/?api=1&destination=Escuela+Lucha+Garra+Bellvei&destination_place_id=ChIJM5HWT1SKoxIR1373BViPWxY",
+    "redes": {
+      "instagram": "",
+      "facebook": "https://www.facebook.com/EscuelaGarra/",
+      "tiktok": "",
+      "youtube": "",
+      "x": ""
+    },
+    "valoracion": {
+      "media": 4.6,
+      "numero": 13,
+      "cinco": 11
+    },
+    "legal": {
+      "titular": "",
+      "nif": "",
+      "domicilio": ""
+    }
+  },
+  "apertura": {
+    "lunes": {
+      "cerrado": false,
+      "abre": "08:00",
+      "cierra": "22:00"
+    },
+    "martes": {
+      "cerrado": false,
+      "abre": "08:00",
+      "cierra": "22:00"
+    },
+    "miercoles": {
+      "cerrado": false,
+      "abre": "08:00",
+      "cierra": "22:00"
+    },
+    "jueves": {
+      "cerrado": false,
+      "abre": "08:00",
+      "cierra": "22:00"
+    },
+    "viernes": {
+      "cerrado": false,
+      "abre": "08:00",
+      "cierra": "22:00"
+    },
+    "sabado": {
+      "cerrado": false,
+      "abre": "09:30",
+      "cierra": "13:00"
+    },
+    "domingo": {
+      "cerrado": true
+    },
+    "diasEspeciales": [
+      {
+        "desde": "2026-12-25",
+        "tipo": "llama",
+        "motivo": {
+          "ca": "Nadal",
+          "es": "Navidad"
+        }
+      },
+      {
+        "desde": "2026-12-26",
+        "tipo": "llama",
+        "motivo": {
+          "ca": "Sant Esteve",
+          "es": "Sant Esteve"
+        }
+      },
+      {
+        "desde": "2027-01-01",
+        "tipo": "llama",
+        "motivo": {
+          "ca": "Any Nou",
+          "es": "Año Nuevo"
+        }
+      },
+      {
+        "desde": "2027-01-06",
+        "tipo": "llama",
+        "motivo": {
+          "ca": "Reis",
+          "es": "Reyes"
+        }
+      }
+    ]
+  },
+  "clases": {
+    "confirmado": false,
+    "lunes": [
+      {
+        "disciplina": "peques",
+        "de": "18:00",
+        "a": "19:00"
+      },
+      {
+        "disciplina": "muaythai",
+        "de": "19:00",
+        "a": "20:00"
+      },
+      {
+        "disciplina": "boxeo",
+        "de": "20:00",
+        "a": "21:00"
+      }
+    ],
+    "martes": [
+      {
+        "disciplina": "boxeo",
+        "de": "10:30",
+        "a": "11:30"
+      },
+      {
+        "disciplina": "boxeo",
+        "de": "18:30",
+        "a": "19:30"
+      },
+      {
+        "disciplina": "muaythai",
+        "de": "19:00",
+        "a": "20:00"
+      },
+      {
+        "disciplina": "boxeo",
+        "de": "20:00",
+        "a": "21:00"
+      },
+      {
+        "disciplina": "mma",
+        "de": "20:00",
+        "a": "21:00"
+      }
+    ],
+    "miercoles": [
+      {
+        "disciplina": "peques",
+        "de": "18:00",
+        "a": "19:00"
+      },
+      {
+        "disciplina": "bjj",
+        "de": "18:30",
+        "a": "19:30"
+      },
+      {
+        "disciplina": "muaythai",
+        "de": "19:00",
+        "a": "20:00"
+      },
+      {
+        "disciplina": "boxeo",
+        "de": "20:00",
+        "a": "21:00"
+      }
+    ],
+    "jueves": [
+      {
+        "disciplina": "boxeo",
+        "de": "10:30",
+        "a": "11:30"
+      },
+      {
+        "disciplina": "muaythai",
+        "de": "19:00",
+        "a": "20:00"
+      },
+      {
+        "disciplina": "boxeo",
+        "de": "20:00",
+        "a": "21:00"
+      },
+      {
+        "disciplina": "mma",
+        "de": "20:00",
+        "a": "21:00"
+      }
+    ],
+    "viernes": [
+      {
+        "disciplina": "boxeo",
+        "de": "18:30",
+        "a": "19:30"
+      },
+      {
+        "disciplina": "bjj",
+        "de": "18:30",
+        "a": "19:30"
+      }
+    ],
+    "sabado": [],
+    "domingo": []
+  },
+  "disciplinas": [
+    {
+      "id": "boxeo",
+      "nombre": {
+        "ca": "Boxa",
+        "es": "Boxeo"
+      },
+      "texto": {
+        "ca": "Amb només dues mans, tot depèn de la guàrdia, la distància i els peus. És una bona base per a les altres.",
+        "es": "Con solo dos manos, todo depende de la guardia, la distancia y los pies. Es una buena base para las demás."
+      },
+      "titular": {
+        "ca": "Només punys",
+        "es": "Solo puños"
+      },
+      "muneco": "boxeo"
+    },
+    {
+      "id": "muaythai",
+      "nombre": {
+        "ca": "Muay thai",
+        "es": "Muay thai"
+      },
+      "texto": {
+        "ca": "L'art de les vuit extremitats. Es colpeja amb tot i es lluita també agafat, al clinch.",
+        "es": "El arte de las ocho extremidades. Se golpea con todo y se pelea también agarrado, en el clinch."
+      },
+      "titular": {
+        "ca": "Punys, colzes, genolls i tíbies",
+        "es": "Puños, codos, rodillas y tibias"
+      },
+      "muneco": "muaythai"
+    },
+    {
+      "id": "k1",
+      "nombre": {
+        "ca": "K1",
+        "es": "K1"
+      },
+      "texto": {
+        "ca": "Kickboxing a ritme alt: combinacions de mans que acaben en puntada, sense colzes i gairebé sense agafar.",
+        "es": "Kickboxing a ritmo alto: combinaciones de manos que acaban en patada, sin codos y casi sin agarre."
+      },
+      "titular": {
+        "ca": "Punys, genolls i puntades",
+        "es": "Puños, rodillas y patadas"
+      },
+      "muneco": "k1"
+    },
+    {
+      "id": "mma",
+      "nombre": {
+        "ca": "MMA",
+        "es": "MMA"
+      },
+      "texto": {
+        "ca": "Ajunta cops, enderrocaments i lluita a terra. El difícil no és cada part, sinó passar de l’una a l’altra.",
+        "es": "Junta golpeo, derribos y lucha en el suelo. Lo difícil no es cada parte, sino pasar de una a otra."
+      },
+      "titular": {
+        "ca": "Tot, dret i a terra",
+        "es": "Todo, de pie y en el suelo"
+      },
+      "muneco": "mma"
+    },
+    {
+      "id": "bjj",
+      "nombre": {
+        "ca": "Jiu-jitsu",
+        "es": "Jiu-jitsu"
+      },
+      "texto": {
+        "ca": "Aquí no es colpeja. Es controla i se sotmet amb tècnica, encara que l'altra persona pesi més que tu.",
+        "es": "Aquí no se golpea. Se controla y se somete con técnica, aunque la otra persona pese más que tú."
+      },
+      "titular": {
+        "ca": "Agafades, palanques i terra",
+        "es": "Agarres, palancas y suelo"
+      },
+      "muneco": "bjj"
+    },
+    {
+      "id": "musculacion",
+      "nombre": {
+        "ca": "Musculació",
+        "es": "Musculación"
+      },
+      "texto": {
+        "ca": "La sala és a la mateixa nau que el ring. Serveix per complementar les classes o per venir només a entrenar força.",
+        "es": "La sala está en la misma nave que el ring. Sirve para complementar las clases o para venir solo a entrenar fuerza."
+      },
+      "titular": {
+        "ca": "Barra, manuelles i màquines",
+        "es": "Barra, mancuernas y máquinas"
+      },
+      "muneco": "musculacion"
+    },
+    {
+      "id": "peques",
+      "nombre": {
+        "ca": "Boxa educativa",
+        "es": "Boxeo educativo"
+      },
+      "infantil": true
+    }
+  ],
+  "textos": {
+    "portadaTitular": {
+      "ca": "S'aprèn\na lluitar.\nI a respectar.",
+      "es": "Se aprende\na pelear.\nY a respetar."
+    },
+    "portadaTexto": {
+      "ca": "Boxa, muay thai, K1, MMA, jiu-jitsu i sala de musculació a Bellvei, al costat del Vendrell.",
+      "es": "Boxeo, muay thai, K1, MMA, jiu-jitsu y sala de musculación en Bellvei, al lado de El Vendrell."
+    },
+    "boton": {
+      "ca": "La meva primera classe",
+      "es": "Mi primera clase"
+    },
+    "disciplinasTitulo": {
+      "ca": "Amb què es lluita a cadascuna?",
+      "es": "¿Con qué se pelea en cada una?"
+    },
+    "clasesTitulo": {
+      "ca": "Les classes de la setmana",
+      "es": "Las clases de la semana"
+    },
+    "clasesTexto": {
+      "ca": "Toca una classe per demanar-hi plaça. La sala de musculació està oberta en tot l'horari de l'escola.",
+      "es": "Toca una clase para pedir plaza en ella. La sala de musculación está abierta en todo el horario de la escuela."
+    },
+    "infantilTitulo": {
+      "ca": "Boxa educativa, de 6 a 12 anys",
+      "es": "Boxeo educativo, de 6 a 12 años"
+    },
+    "infantilTexto": {
+      "ca": "Classe pròpia, en un grup de la seva edat. La boxa és l'excusa: el que s'emporten a casa és això.",
+      "es": "Clase propia, en un grupo de su edad. El boxeo es la excusa: lo que se llevan a casa es esto."
+    },
+    "infantilBoton": {
+      "ca": "Preguntar pel meu fill o filla",
+      "es": "Preguntar por mi hijo o hija"
+    },
+    "infantilValores": {
+      "ca": "Esbravar-se\nConfiança\nRespecte\nDisciplina\nSuperar-se",
+      "es": "Desfogar\nConfianza\nRespeto\nDisciplina\nSuperarse"
+    },
+    "primeraTitulo": {
+      "ca": "La teva primera classe",
+      "es": "Tu primera clase"
+    },
+    "primeraTexto": {
+      "ca": "Omple això i et surt el missatge escrit. Si prefereixes parlar, truca.",
+      "es": "Rellena esto y te sale el mensaje escrito. Si prefieres hablar, llama."
+    },
+    "traerTitulo": {
+      "ca": "Què cal portar",
+      "es": "Qué traer"
+    },
+    "traer": {
+      "ca": "Roba còmoda, tovallola i aigua.\nSi no tens guants ni benes, digues-ho al missatge i t'expliquen què necessites.\nSi tens una lesió o t'estàs recuperant d'alguna cosa, avisa abans de començar.",
+      "es": "Ropa cómoda, toalla y agua.\nSi no tienes guantes ni vendas, dilo en el mensaje y te cuentan qué necesitas.\nSi tienes una lesión o te estás recuperando de algo, avisa antes de empezar."
+    },
+    "opinionesTitulo": {
+      "ca": "{cinco} de {total} li posen cinc estrelles",
+      "es": "{cinco} de {total} le ponen cinco estrellas"
+    },
+    "opiniones": [
+      {
+        "texto": "Es muy buen gimnasio, estoy muy contenta, muy buenos profesores"
+      },
+      {
+        "texto": "Muy buenas instalaciones y gente muy agradable"
+      }
+    ],
+    "cronometroTitulo": {
+      "ca": "El cronòmetre, també a casa",
+      "es": "El cronómetro, también en casa"
+    },
+    "cronometroTexto": {
+      "ca": "Assalts i descansos amb campana, a pantalla completa. Per al sac, la corda o l'ombra. Gratis i sense instal·lar res.",
+      "es": "Asaltos y descansos con campana, a pantalla completa. Para el saco, la comba o la sombra. Gratis y sin instalar nada."
+    },
+    "dondeTitulo": {
+      "ca": "Al polígon dels Massets",
+      "es": "En el polígono de Els Massets"
+    },
+    "dondeTexto": {
+      "ca": "Al costat de la carretera N-340, entre el Vendrell i Bellvei. L'entrada és accessible amb cadira de rodes.",
+      "es": "Junto a la carretera N-340, entre El Vendrell y Bellvei. La entrada es accesible en silla de ruedas."
+    },
+    "pieLema": {
+      "ca": "Ens veiem a la nau",
+      "es": "Nos vemos en la nave"
+    },
+    "seoTitulo": {
+      "ca": "Boxa, muay thai i MMA a Bellvei",
+      "es": "Boxeo, muay thai y MMA en Bellvei"
+    },
+    "seoTexto": {
+      "ca": "Boxa, muay thai, K1, MMA, jiu-jitsu i musculació a Bellvei, al costat del Vendrell. Boxa educativa de 6 a 12 anys. Truca al {telefono}.",
+      "es": "Boxeo, muay thai, K1, MMA, jiu-jitsu y musculación en Bellvei, junto a El Vendrell. Boxeo educativo de 6 a 12 años. Llama al {telefono}."
+    }
+  },
+  "aviso": {
+    "activo": false
+  },
+  "fotos": {}
+}

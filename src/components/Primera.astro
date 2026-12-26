@@ -1,0 +1,57 @@
+---
+import { disciplinas, infantil, lineas, texto, textos as T, negocio as n, nombres, rutas, tel, telUnido, type Lang } from '../lib/web';
+const { lang } = Astro.props as { lang: Lang }; const es = lang === 'es', x = (a: string, b: string) => (es ? a : b), t = texto(lang);
+const cfg = { inf: infantil, uno: disciplinas.find((d) => !d.infantil)?.id ?? '', wa: n.whatsapp, hola: x('Hola, quiero pedir mi primera clase en Garra.', 'Hola, vull demanar la meva primera classe a Garra.'), holaP: x('Hola, quiero preguntar por una clase para mi hijo o hija en Garra.', 'Hola, vull preguntar per una classe per al meu fill o filla a Garra.'), nom: x('Me llamo', 'Em dic'), edad: x('Edad', 'Edat'), que: x('Quiero probar', 'Vull provar'), exp: x('Experiencia', 'Experiència'), cu: x('Me va bien', 'Em va bé'), falta: x('Escribe tu nombre para poder contestarte.', 'Escriu el teu nom per poder contestar-te.'), faltaE: x('Indica la edad: el grupo depende de ella.', "Indica l'edat: el grup en depèn.") };
+const exp = es ? ['Es mi primera vez', 'He entrenado algo', 'Compito o he competido'] : ['És el meu primer cop', 'He entrenat una mica', 'Competeixo o he competit'];
+const cu = es ? ['por la mañana', 'por la tarde', 'cuando digáis'] : ['al matí', 'a la tarda', 'quan digueu'];
+---
+<section class="campo rojo" id="primera" aria-labelledby="pri-t">
+  <div class="marco pri">
+    <div class="pri__txt"><h2 class="titulo" id="pri-t">{t(T.primeraTitulo)}</h2>
+      <p class="entrada">{t(T.primeraTexto)}</p>
+      <p><a class="boton boton--hueco" href={tel}>{telUnido}</a></p>
+      <h3 class="titulo titulo--m">{t(T.traerTitulo)}</h3>
+      <ul class="traer">{lineas(t(T.traer)).map((l) => <li>{l}</li>)}</ul></div>
+    <form novalidate data-form data-cfg={JSON.stringify(cfg)}>
+      <fieldset class="dos" hidden={!infantil}><legend>{x('¿Para quién es?', 'Per a qui és?')}</legend><label><input type="radio" name="quien" value="yo" checked /><span>{x('Para mí', 'Per a mi')}</span></label><label><input type="radio" name="quien" value="peque" /><span>{x('Mi hijo o hija', 'El meu fill o filla')}</span></label></fieldset>
+      <div class="par"><p><label for="f-nombre">{x('Tu nombre', 'El teu nom')}</label><input id="f-nombre" name="nombre" autocomplete="given-name" required maxlength="60" aria-describedby="f-err" /></p>
+        <p data-edad hidden><label for="f-edad">{x('Su edad', 'La seva edat')}</label><input id="f-edad" name="edad" inputmode="numeric" maxlength="2" pattern="[0-9]+" aria-describedby="f-err" /></p>
+        <p><label for="f-que">{x('Qué quieres probar', 'Què vols provar')}</label><select id="f-que" name="que">{disciplinas.map(({ id }) => <option value={id}>{nombres[id][lang]}</option>)}<option value="">{x('No lo sé, aconsejadme', 'No ho sé, aconselleu-me')}</option></select></p></div>
+      <fieldset data-exp><legend>{x('Tu experiencia', 'La teva experiència')}</legend>{exp.map((e, i) => <label><input type="radio" name="exp" value={e} checked={!i} /><span>{e}</span></label>)}</fieldset>
+      <fieldset data-cu><legend>{x('Cuándo te va bien', 'Quan et va bé')}</legend><label data-clase hidden><input type="radio" name="cu" value="" /><span></span></label>{cu.map((e, i) => <label><input type="radio" name="cu" value={e} checked={i === 1} /><span>{e[0].toUpperCase() + e.slice(1)}</span></label>)}</fieldset>
+      <p class="err" id="f-err" role="alert"></p>
+      <button class="boton" type="submit">{n.whatsapp ? x('Abrir WhatsApp con el mensaje', 'Obrir WhatsApp amb el missatge') : x('Ver el mensaje', 'Veure el missatge')}</button>
+      <p class="nota">{x('La web no guarda nada de lo que escribes.', 'El web no desa res del que escrius.')} <a href={rutas.privacidad[lang]}>{x('Privacidad', 'Privacitat')}</a></p>
+      <div class="muestra" data-muestra tabindex="-1" hidden><p>{x('Así le llegaría a la escuela. El envío por WhatsApp se activa cuando confirmen su número; mientras tanto, llama:', "Així arribaria a l'escola. L'enviament per WhatsApp s'activa quan en confirmin el número; mentrestant, truca:")} <a href={tel}>{telUnido}</a></p><pre></pre></div>
+    </form>
+  </div>
+</section>
+<script>
+  const f = document.querySelector<HTMLFormElement>('[data-form]')!, C = JSON.parse(f.dataset.cfg!), q = <T extends HTMLElement>(s: string) => f.querySelector<T>(s)!;
+  const que = q<HTMLSelectElement>('#f-que'), edad = q('[data-edad]'), clase = q('[data-clase]'), err = q('#f-err'), nom = q<HTMLInputElement>('#f-nombre'), ed = q<HTMLInputElement>('#f-edad');
+  const quien = (v?: string) => { if (v) q<HTMLInputElement>(`[name=quien][value=${v}]`).checked = true; const p = new FormData(f).get('quien') === 'peque'; edad.hidden = !p; q('[data-exp]').hidden = p; if (p) que.value = C.inf; else if (C.inf && que.value === C.inf) que.value = C.uno; };
+  const suelta = () => { clase.hidden = true; if (clase.querySelector('input')!.checked) q<HTMLInputElement>('[data-cu] label:nth-of-type(3) input').checked = true; };
+  f.querySelectorAll('[name=quien]').forEach((r) => r.addEventListener('change', () => { quien(); suelta(); }));
+  que.addEventListener('change', () => { const v = que.value; suelta(); if (C.inf && v === C.inf) quien('peque'); });
+  document.querySelectorAll<HTMLElement>('[data-elige]').forEach((a) => a.addEventListener('click', () => {
+    const id = a.dataset.elige!; quien(C.inf && id === C.inf ? 'peque' : 'yo'); que.value = id; suelta();
+    const cu = a.dataset.cuando; if (cu) { const i = clase.querySelector('input')!; clase.hidden = false; i.value = cu; i.checked = true; clase.querySelector('span')!.textContent = cu[0].toUpperCase() + cu.slice(1); }
+  }));
+  f.addEventListener('submit', (e) => {
+    e.preventDefault(); const d = new FormData(f), p = d.get('quien') === 'peque', s = (k: string) => String(d.get(k) ?? '').trim();
+    const mal = !s('nombre') ? nom : p && !/^\d{1,2}$/.test(s('edad')) ? ed : null; [nom, ed].forEach((i) => i.toggleAttribute('aria-invalid', false)); err.textContent = mal ? (mal === nom ? C.falta : C.faltaE) : '';
+    if (mal) { mal.setAttribute('aria-invalid', 'true'); mal.focus(); return; }
+    const m = [p ? C.holaP : C.hola, `${C.nom} ${s('nombre')}.`, ...(p ? [`${C.edad}: ${s('edad')}`] : []), `${C.que}: ${que.selectedOptions[0].textContent}`, ...(p ? [] : [`${C.exp}: ${s('exp')}`]), `${C.cu}: ${s('cu')}`].join('\n');
+    if (C.wa) { location.href = `https://wa.me/${C.wa}?text=${encodeURIComponent(m)}`; return; }
+    const c = q('[data-muestra]'); c.hidden = false; c.querySelector('pre')!.textContent = m; c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest' });
+  });
+</script>
+<style>
+  .pri > div > p > .boton { --b: var(--papel); --bt: var(--tinta); margin-left: .4rem; } .pri { display: grid; gap: 3rem; } .pri__txt { display: grid; gap: 1.25rem; align-content: start; } .pri__txt h3 { margin-top: 1.5rem; } .traer { display: grid; gap: .75rem; max-width: 32rem; }
+  form { --fondo: var(--papel); --paso: var(--papel-2); --texto: var(--tinta); --suave: #5a5353; --foco: var(--tinta); color: var(--tinta); display: grid; gap: 2rem; background: var(--papel); padding: clamp(1.25rem, 3.5vw, 3rem); } legend, .par label { font-weight: 700; margin-bottom: .5rem; display: block; }
+  fieldset { display: flex; flex-wrap: wrap; gap: .25rem; } fieldset label { position: relative; cursor: pointer; } fieldset input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; } fieldset span { display: flex; align-items: center; min-height: 3.25rem; padding: .5rem 1.1rem; background: #fff; box-shadow: inset 0 0 0 1px #8a8281; font-weight: 500; transition: background-color .15s; }
+  fieldset input:hover + span { background: var(--papel-2); } fieldset input:checked + span { background: var(--tinta); box-shadow: none; color: var(--papel); } fieldset input:focus-visible + span { outline: 3px solid var(--foco); outline-offset: 3px; position: relative; z-index: 1; }
+  .par { display: grid; gap: 1.25rem; } .par input, .par select { width: 100%; min-height: 3.25rem; padding: .5rem .9rem; background: #fff; border: 1px solid #8a8281; border-radius: 0; } .par [aria-invalid='true'] { border: 2px solid var(--rojo); }
+  .err { color: var(--rojo-2); font-weight: 700; } .err:empty { display: none; } .nota { font-size: 1rem; color: var(--suave); } .muestra { background: #fff; padding: 1.5rem; display: grid; gap: 1rem; } pre { font: 500 1.0625rem/1.6 var(--f); white-space: pre-wrap; background: var(--papel-2); padding: 1rem 1.25rem; }
+  @media (min-width: 40rem) { .par { grid-template-columns: 1fr 1fr; } } @media (min-width: 60rem) { .pri { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(2rem, 4vw, 5rem); } form .boton { justify-self: start; margin-left: .4rem; } }
+</style>

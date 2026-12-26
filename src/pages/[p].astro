@@ -1,0 +1,6 @@
+---
+import P from '../components/paginas/Propuesta.astro';
+import { negocio } from '../lib/web';
+export const getStaticPaths = () => (negocio.publicado ? [] : [{ params: { p: 'propuesta' } }]);
+---
+<P lang="es" />

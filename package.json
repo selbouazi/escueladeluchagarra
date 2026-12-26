@@ -1,0 +1,32 @@
+{
+  "name": "luchagarra-web",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "cms": "node scripts/cms.mjs",
+    "carga": "node scripts/carga.mjs",
+    "build": "node scripts/cms.mjs && astro build",
+    "preview": "astro preview",
+    "imagenes": "node scripts/escudo.mjs",
+    "pruebas": "node scripts/pruebas.mjs",
+    "pruebas:panel": "node scripts/pruebas-panel.mjs",
+    "auditoria": "node scripts/auditoria.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.3",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource-variable/archivo": "^6.0.0",
+    "@fontsource/holtwood-one-sc": "^6.0.0",
+    "@types/three": "^0.188.0",
+    "chrome-launcher": "^1.2.3",
+    "lighthouse": "^13.9.1",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6"
+  }
+}

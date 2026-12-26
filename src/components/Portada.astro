@@ -1,0 +1,51 @@
+---
+import { fotos, lineas, negocio, texto, textos, type Lang } from '../lib/web';
+const { lang } = Astro.props as { lang: Lang }; const es = lang === 'es', x = (a: string, b: string) => (es ? a : b), t = texto(lang), T = textos, f = fotos.portada;
+---
+<section class="portada negro" data-saco-zona aria-labelledby="por-t">
+  <div class="sala"><img src={f.peq} srcset={`${f.peq} 820w, ${f.src} 1500w`} sizes="(max-width: 59.99rem) 100vw, 62vw" style={f.pos && `object-position:${f.pos}`} alt={f.alt ? t(f.alt) : x('La nave de la escuela: el ring rojo, los sacos y el mural de Boxeo Garra', "La nau de l'escola: el ring vermell, els sacs i el mural de Boxeo Garra")} width={f.w} height={f.h} fetchpriority="high" /></div>
+  <div class="marco portada__fila"><div class="portada__txt">
+    <h1 id="por-t" style={`--l:${Math.max(...lineas(t(T.portadaTitular)).map((l) => l.length * (l.length > 13 ? 1.15 : 1)), 13)}`}>{lineas(t(T.portadaTitular)).map((l) => <Fragment><span>{l}</span>{' '}</Fragment>)}</h1>
+    <p class="entrada">{t(T.portadaTexto)}</p>
+    <div class="botones"><a class="boton" href="#primera">{t(T.boton)}</a><a class="boton boton--hueco" href="#clases">{x('Horario', 'Horari')}</a></div>
+  </div></div>
+  <div class="saco" data-saco><img class="saco__quieto" src="/img/saco.webp" alt="" width="420" height="1650" /><button type="button" class="saco__golpe" data-golpe><span class="oculto">{x('Dale un golpe al saco', 'Dona un cop al sac')}</span></button></div>
+  <canvas class="saco__3d" data-lienzo aria-hidden="true"></canvas>
+  <p class="cuenta" data-cuenta aria-live="polite" data-uno={x('golpe', 'cop')} data-varios={x('golpes', 'cops')} data-fin={x('Ya has calentado. Ahora, aquí.', 'Ja has escalfat. Ara, aquí.')}>{x('Dale al saco', 'Pega al sac')}</p>
+  <div class="banda"><div class="marco banda__fila"><span data-estado>{x('Lunes a sábado', 'De dilluns a dissabte')}</span><a class="banda__px" href="#clases" data-proxima-copia></a><a href="#donde">{negocio.direccion.calle}, {negocio.direccion.localidad}</a></div></div>
+</section>
+<script>
+  // El saco en 3D se carga después de la página; hasta entonces, y sin WebGL, se ve la imagen fija
+  const z = document.querySelector<HTMLElement>('[data-saco-zona]')!, s = z.querySelector<HTMLElement>('[data-saco]')!, b = z.querySelector<HTMLButtonElement>('[data-golpe]')!, c = z.querySelector<HTMLElement>('[data-cuenta]')!, l = z.querySelector<HTMLCanvasElement>('[data-lienzo]')!;
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)'); let n = 0, m: any, mano = false, ux = 0, uy = 0, ut = 0;
+  const cuenta = () => { n++; navigator.vibrate?.(18); if (n === 10) { const a = document.createElement('a'); a.href = '#primera'; a.textContent = c.dataset.fin!; c.replaceChildren(a); } else if (n < 10 || n > 16) c.textContent = `${n} ${n === 1 ? c.dataset.uno : c.dataset.varios}`; };
+  const golpe = (x: number, y: number, f = 1) => { if (quieto.matches || !m) { cuenta(); return true; } if (!m.pega(x, y, f)) return false; cuenta(); return true; };
+  z.addEventListener('pointerdown', (e) => { const t = e.target as HTMLElement, enSaco = m && !quieto.matches ? m.toca(e.clientX, e.clientY) : t === b; if (!enSaco || (t.closest('a, button') && t !== b)) return; if (golpe(e.clientX, e.clientY)) { mano = true; ux = e.clientX; uy = e.clientY; ut = 0; if (e.pointerType === 'mouse') e.preventDefault(); } });
+  addEventListener('pointermove', (e) => { if (!m || quieto.matches) return; if (mano) { const dx = e.clientX - ux, dy = e.clientY - uy; ux = e.clientX; uy = e.clientY; ut += Math.abs(dx) + Math.abs(dy); if (ut > 6) m.empuja(dx, dy); } else if (e.pointerType === 'mouse' && z.contains(e.target as Node)) z.classList.toggle('sobre', m.toca(e.clientX, e.clientY)); }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach((k) => addEventListener(k, () => (mano = false)));
+  b.addEventListener('click', (e) => { if (e.detail === 0) { const [x, y] = m ? m.centro() : [0, 0]; golpe(x, y); } });
+  // Se carga al primer gesto o a los 3 s, para no frenar la página; si el gesto es un golpe, se guarda y se da al llegar
+  let pedido = false, guardado: [number, number] | undefined;
+  const carga = async () => { if (pedido) return; pedido = true; try { const { creaSaco } = await import('../lib/saco3d'); const k = creaSaco(l, s, z, () => { z.classList.add('con3d'); m = k; (window as any).garraSaco = k; if (quieto.matches) return; if (guardado) k.pega(...guardado); else k.saluda(); }); } catch { m = undefined; } };
+  b.addEventListener('pointerdown', (e) => { if (!m) guardado = [e.clientX, e.clientY]; });
+  const arma = () => { ['pointermove', 'pointerdown', 'scroll', 'keydown'].forEach((k) => addEventListener(k, carga, { once: true, passive: true })); setTimeout(carga, 3000); }; if (document.readyState === 'complete') arma(); else addEventListener('load', arma);
+</script>
+<style>
+  .portada { position: relative; overflow: clip; background: var(--tinta); color: var(--papel); display: grid; grid-template-rows: 1fr auto; --alto: calc(100svh - var(--cab) - var(--barra)); --foto: max(17rem, calc(var(--alto) - 21rem)); min-height: var(--alto); }
+  .sala { position: absolute; inset: 0 0 auto; height: calc(var(--foto) + 2.5rem); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4.5rem), 0 100%); } .sala img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+  .portada__fila { position: relative; z-index: 2; pointer-events: none; padding-block: calc(var(--foto) + 1.75rem) 1.5rem; } .portada__txt { display: grid; gap: 1rem; } .portada__txt > :not(h1) { pointer-events: auto; }
+  h1 { font: 900 min(calc(210.6vw / var(--l)), 6rem)/.94 var(--f-t); font-stretch: 62%; letter-spacing: -.012em; text-transform: uppercase; } h1 span { display: block; } .entrada { max-width: 30em; }
+  .saco { position: absolute; z-index: 1; --h: calc(var(--foto) * .74); height: var(--h); aspect-ratio: .37/1.18; top: calc(var(--foto) * .2); right: 5vw; } .saco__quieto { position: absolute; max-width: none; height: calc(100% * 1.65 / 1.18); width: auto; left: 50%; bottom: calc(100% * -.02 / 1.18); transform: translateX(-50%); }
+  .con3d .saco__quieto { visibility: hidden; } .saco__golpe { position: absolute; inset: 0; width: 100%; touch-action: pan-y; cursor: grab; } .sobre { cursor: grab; } .sobre:active { cursor: grabbing; } .saco__golpe:focus-visible { outline-offset: 8px; }
+  .saco__3d { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .cuenta { position: absolute; z-index: 3; top: calc(var(--foto) - 1.6rem); left: var(--margen); font: 900 1.25rem/1 var(--f-t); font-stretch: 70%; text-transform: uppercase; font-variant-numeric: tabular-nums; background: var(--tinta); padding: .5rem .8rem; }
+  .banda { position: relative; z-index: 3; background: var(--tinta-2); padding-block: 1.05rem; font-weight: 600; } .banda__fila { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 2rem; } .banda a { text-decoration: none; } .banda a:hover { text-decoration: underline; }
+  @media (max-width: 59.99rem) { .banda a, .botones { display: none; } }
+  @media (min-width: 60rem) {
+    .portada { --alto: max(calc(100svh - var(--cab)), 38rem); }
+    .sala { inset: 0 0 0 auto; width: 63%; height: auto; clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%); } .sala img { object-position: 50% 48%; }
+    .portada__fila { display: grid; align-items: center; padding-block: 4.5rem 2rem; } .portada__txt { gap: 1.75rem; } h1 { font-size: min(calc(118vw / var(--l)), 21svh, 11rem); line-height: .92; } .entrada { max-width: min(24em, 38vw); }
+    .saco { --h: calc(var(--alto) * .7); top: calc(var(--alto) * .13); right: auto; left: max(56.5vw, 36rem); }
+    .cuenta { top: auto; bottom: 5.25rem; left: calc(max(56.5vw, 36rem) + var(--alto) * .7 * .3136 + 1.5rem); }
+  }
+</style>

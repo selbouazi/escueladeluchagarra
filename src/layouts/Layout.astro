@@ -1,0 +1,142 @@
+---
+import '../styles/global.css';
+import Redes from '../components/Redes.astro';
+import { aviso, disciplinas, diasEspeciales, fotos, horas, infantil, texto, textos as T, negocio as n, nombres, rutas, tel, telUnido, direccion, horario, jsonLd, type Lang, type Ruta } from '../lib/web';
+interface Props { lang: Lang; ruta: Ruta; title: string; description: string; noindex?: boolean; suelta?: boolean; sinPie?: boolean }
+const { lang, ruta, title, description, noindex = false, suelta = false } = Astro.props;
+const es = lang === 'es', x = (a: string, b: string) => (es ? a : b), otro: Lang = es ? 'ca' : 'es', abs = (p: string) => new URL(p, Astro.site!).href, ini = rutas.inicio[lang], t = texto(lang), E = fotos.escudo, R = fotos.ring;
+const wa = n.whatsapp && `https://wa.me/${n.whatsapp}`;
+const nav = [[`${ini}#que-se-entrena`, x('Qué se entrena', "Què s'entrena")], [`${ini}#clases`, x('Horario', 'Horari')], ...(infantil ? [[`${ini}#peques`, x('Peques', 'Petits')]] : []), [rutas.cronometro[lang], x('Cronómetro', 'Cronòmetre')], [`${ini}#donde`, x('Dónde', 'On som')]];
+const tx = es ? { ab: 'Abierto hasta las', abre: 'Abre', al: 'a las', hoy: 'hoy', man: 'mañana', el: 'el', m: ['de enero', 'de febrero', 'de marzo', 'de abril', 'de mayo', 'de junio', 'de julio', 'de agosto', 'de septiembre', 'de octubre', 'de noviembre', 'de diciembre'], fes: 'Hoy es festivo: llama antes', cer: 'Cerrado', d: ['el lunes', 'el martes', 'el miércoles', 'el jueves', 'el viernes', 'el sábado', 'el domingo'] }
+  : { ab: 'Obert fins a les', abre: 'Obre', al: 'a les', hoy: 'avui', man: 'demà', el: 'el', m: ['de gener', 'de febrer', 'de març', "d'abril", 'de maig', 'de juny', 'de juliol', "d'agost", 'de setembre', "d'octubre", 'de novembre', 'de desembre'], fes: 'Avui és festiu: truca abans', cer: 'Tancat', d: ['dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabte', 'diumenge'] };
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title}</title><meta name="description" content={description} />
+  {(noindex || !n.publicado) && <meta name="robots" content="noindex" />}
+  {!suelta && <Fragment><link rel="canonical" href={abs(rutas[ruta][lang])} /><link rel="alternate" hreflang="es" href={abs(rutas[ruta].es)} /><link rel="alternate" hreflang="ca" href={abs(rutas[ruta].ca)} /><link rel="alternate" hreflang="x-default" href={abs(rutas[ruta].es)} /></Fragment>}
+  <link rel="preload" href="/fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><meta name="theme-color" content="#161313" />
+  <meta property="og:type" content="website" /><meta property="og:site_name" content={n.nombre} /><meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={abs(rutas[ruta][lang])} />
+  <meta property="og:image" content={abs(`/img/compartir-${lang}.jpg`)} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:locale" content={es ? 'es_ES' : 'ca_ES'} /><meta name="twitter:card" content="summary_large_image" />
+  <slot name="head" />
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd(Astro.site!.href, lang)).replace(/</g, '\\u003c')} />
+</head>
+<body>
+  <a href="#contenido" class="salta">{x('Saltar al contenido', 'Salta al contingut')}</a>
+  {aviso.activo && t(aviso.texto) && <p class="anuncio" data-anuncio data-desde={aviso.desde} data-hasta={aviso.hasta} hidden>{t(aviso.texto)}</p>}
+  <script is:inline>(function () { var a = document.querySelector('[data-anuncio]'); if (!a) return; var h = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date()), d = a.dataset; a.hidden = !!(d.desde && h < d.desde) || !!(d.hasta && h > d.hasta); })();</script>
+  <header class="cab negro" data-cab><div class="cab__fila">
+    <a href={ini} class="cab__logo"><img src={E.peq} alt={`${n.nombre}, ${x('inicio', 'inici')}`} width="260" height={Math.round((260 * E.h) / E.w)} /></a>
+    <nav class="cab__nav" aria-label={x('Principal', 'Principal')}><ul class="cab__ul">{nav.map(([h, t]) => <li><a href={h} aria-current={h === rutas[ruta][lang] && !suelta ? 'page' : undefined}>{t}</a></li>)}</ul></nav>
+    <p class="cab__hoy"><span data-estado></span><a href={tel}>{telUnido}</a></p>
+    <a class="cab__len" href={rutas[ruta][otro]} hreflang={otro} lang={otro}>{es ? 'CA' : 'ES'}<span class="oculto">, {es ? 'català' : 'castellano'}</span></a>
+    <a class="cab__si" href={`${ini}#primera`}><span>{t(T.boton)}</span></a>
+    <button type="button" class="cab__menu" data-menu aria-haspopup="dialog"><span>{x('Menú', 'Menú')}</span></button>
+  </div></header>
+  <dialog class="menu negro" data-dialogo aria-label={x('Menú', 'Menú')}>
+    <img src={E.src} alt="" width={E.w} height={E.h} loading="lazy" />
+    <button type="button" class="menu__x" data-cierra autofocus>{x('Cerrar', 'Tancar')}</button>
+    <nav aria-label={x('Menú', 'Menú')}><ul class="menu__ul">{nav.map(([h, t]) => <li><a href={h}>{t}</a></li>)}</ul></nav>
+    <p class="menu__pie"><span data-estado></span><a href={tel}>{telUnido}</a><a href={rutas[ruta][otro]} hreflang={otro} lang={otro}>{es ? 'Català' : 'Castellano'}</a></p><Redes clase="menu__redes" />
+  </dialog>
+  <main id="contenido" tabindex="-1"><slot /></main>
+  <footer class="pie negro">
+    <div class="pie__alto">
+      <div class="pie__foto vive"><img src={R.src} srcset={`${R.peq} 800w, ${R.src} 1300w`} sizes="(max-width: 59.99rem) 100vw, 62vw" style={R.pos && `object-position:${R.pos}`} alt="" width={R.w} height={R.h} loading="lazy" /></div>
+      <div class="marco pie__lema"><img class="pie__escudo" src={E.src} alt={x('Escudo de la escuela: una pantera con la boca abierta y su garra', "Escut de l'escola: una pantera amb la boca oberta i la seva urpa")} width={E.w} height={E.h} loading="lazy" />
+        <div><p class="titulo">{t(T.pieLema)}</p><p class="pie__est" data-estado></p><div class="botones"><a class="boton" href={`${ini}#primera`}>{t(T.boton)}</a><a class="boton boton--hueco" href={tel}>{telUnido}</a></div></div></div>
+    </div>
+    <div class="marco pie__fila">
+      <div><h2>{x('Dónde', 'On som')}</h2><address>{n.direccion.calle}<br />{n.direccion.codigoPostal} {n.direccion.localidad}<br />{n.direccion.provincia}</address><a href={n.googleDestino} rel="noopener">{x('Cómo llegar', 'Com arribar-hi')}</a>{n.email && <a href={`mailto:${n.email}`}>{n.email}</a>}</div>
+      <div><h2>{x('Horario', 'Horari')}</h2><dl class="lineas">{horario(lang).map(([d, h]) => <div><dt>{d}</dt><dd>{h}</dd></div>)}</dl></div>
+      <div><h2>{x('Se entrena', "S'entrena")}</h2><ul class="pie__ul pie__dos">{disciplinas.map(({ id }) => <li><a href={id === infantil ? `${ini}#peques` : `${ini}#que-se-entrena`} data-abre={id}>{nombres[id][lang]}</a></li>)}</ul></div>
+      <div><h2>{x('La web', 'El web')}</h2><ul class="pie__ul"><li><a href={rutas.cronometro[lang]}>{x('Cronómetro', 'Cronòmetre')}</a></li><li><a href={rutas.avisoLegal[lang]}>{x('Aviso legal', 'Avís legal')}</a></li><li><a href={rutas.privacidad[lang]}>{x('Privacidad', 'Privacitat')}</a></li><li><a href={rutas.cookies[lang]}>{x('Cookies', 'Galetes')}</a></li><li><a href={rutas[ruta][otro]} hreflang={otro} lang={otro}>{es ? 'Català' : 'Castellano'}</a></li></ul></div>
+      <Redes clase="pie__redes" />
+      {!n.publicado && <p class="pie__nota">{x('Esto es una propuesta de diseño para la Escuela Lucha Garra. Todavía no es su web oficial.', "Això és una proposta de disseny per a l'Escuela Lucha Garra. Encara no és el seu web oficial.")} <a href={rutas.propuesta[lang]}>{x('Para la escuela: qué hace esta web', "Per a l'escola: què fa aquest web")}</a></p>}
+    </div>
+  </footer>
+  <nav class="barra" aria-label={x('Llamar o pedir clase', 'Trucar o demanar classe')}>
+    <a href={tel}>{x('Llamar', 'Trucar')}</a>{wa && <a href={wa} rel="noopener">WhatsApp</a>}<a href={`${ini}#primera`} class="barra__si">{t(T.boton)}</a>
+  </nav>
+  <script is:inline define:vars={{ H: horas, S: diasEspeciales.map(({ desde, hasta, tipo, abre, cierra }) => [desde, hasta && hasta > desde ? hasta : desde, tipo, abre, cierra]), tx }}>
+    // Estado «Abierto hasta las…» en hora de Madrid
+    (function () {
+      function P(d) { var o = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'short' }).formatToParts(d).forEach(function (q) { o[q.type] = q.value; }); return { iso: o.year + '-' + o.month + '-' + o.day, d: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(o.weekday), m: +o.hour * 60 + +o.minute }; }
+      function M(h) { return +h.slice(0, 2) * 60 + +h.slice(3); } function B(h) { return h.replace(/^0/, ''); }
+      // Día especial: cerrado, «llama antes» o con otro horario
+      function X(p) { for (var i = 0; i < S.length; i++) if (p.iso >= S[i][0] && p.iso <= S[i][1]) return S[i]; return null; }
+      function T(p) { var s = X(p); return !s || s[2] === 'llama' ? H[p.d] : s[2] === 'horario' && s[3] ? [[s[3], s[4]]] : []; }
+      function L(p) { var s = X(p); return !!s && s[2] === 'llama'; }
+      function E() {
+        var a = new Date(), p = P(a), t = T(p), i, k;
+        if (L(p)) return tx.fes;
+        for (i = 0; i < t.length; i++) if (p.m >= M(t[i][0]) && p.m < M(t[i][1])) return tx.ab + ' ' + B(t[i][1]);
+        for (k = 0; k < 90; k++) { var f = P(new Date(+a + k * 864e5)); if (k && L(f)) continue; t = T(f); for (i = 0; i < t.length; i++) if (k || M(t[i][0]) > p.m) return tx.abre + ' ' + (k === 0 ? tx.hoy : k === 1 ? tx.man : k < 7 ? tx.d[f.d] : tx.el + ' ' + +f.iso.slice(8) + ' ' + tx.m[+f.iso.slice(5, 7) - 1]) + ' ' + tx.al + ' ' + B(t[i][0]); }
+        return tx.cer;
+      }
+      window.garraAhora = function () { return P(new Date()); }; window.garraCerrado = function (k) { return !T(P(new Date(Date.now() + k * 864e5))).length; };
+      function pinta() { var e = E(); document.querySelectorAll('[data-estado]').forEach(function (n) { n.textContent = e; }); document.dispatchEvent(new Event('ahora')); }
+      pinta(); setInterval(pinta, 30000);
+    })();
+  </script>
+  <script>
+    const d = document.querySelector<HTMLDialogElement>('[data-dialogo]')!, cab = document.querySelector<HTMLElement>('[data-cab]')!;
+    document.querySelector('[data-menu]')!.addEventListener('click', () => d.showModal()); d.querySelector('[data-cierra]')!.addEventListener('click', () => d.close()); d.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) d.close(); });
+    // El pie abre la disciplina elegida
+    document.querySelectorAll<HTMLElement>('[data-abre]').forEach((a) => a.addEventListener('click', () => document.getElementById(`t-${a.dataset.abre}`)?.click()));
+    // Marca en el menú la sección que se está leyendo; el escudo encoge al bajar
+    const en = [...cab.querySelectorAll<HTMLAnchorElement>('.cab__ul a[href*="#"]')], ver = new IntersectionObserver((es) => es.forEach((e) => { const a = en.find((k) => k.hash === '#' + e.target.id); if (e.isIntersecting) a?.setAttribute('aria-current', 'true'); else a?.removeAttribute('aria-current'); }), { rootMargin: '-45% 0px -50%' });
+    en.forEach((a) => { const s = document.getElementById(a.hash.slice(1)); if (s) ver.observe(s); });
+    const baja = () => cab.toggleAttribute('data-baja', scrollY > 60); addEventListener('scroll', baja, { passive: true }); baja();
+  </script>
+</body>
+</html>
+<style>
+  .anuncio { background: var(--papel); color: var(--tinta); padding: .8rem var(--margen); font-weight: 700; text-align: center; text-wrap: balance; }
+  .pie :global(.pie__redes) { grid-column: 1 / -1; } .menu :global(.menu__redes) { position: relative; padding: 0 calc(var(--margen) + .3rem) 1.75rem; }
+  .cab { position: sticky; top: 0; z-index: 40; background: var(--tinta); color: var(--papel); }
+  .cab__fila { display: flex; align-items: stretch; height: var(--cab); padding-left: var(--margen); }
+  .cab__logo { flex: none; width: 5.5rem; position: relative; z-index: 2; } .cab__logo img { position: absolute; top: .4rem; left: 0; width: 100%; height: auto; transform-origin: 0 0; transition: transform .35s var(--sale); }
+  .cab[data-baja] .cab__logo img { transform: scale(.62); }
+  .cab__nav, .cab__hoy, .cab__len, .cab__si { display: none; }
+  .cab__menu { margin-left: auto; }
+  .cab__menu, .cab__si { position: relative; isolation: isolate; align-items: center; padding: 0 1.75rem 0 2.5rem; font: 900 1.375rem/1 var(--f-t); font-stretch: 70%; text-transform: uppercase; text-decoration: none; white-space: nowrap; color: var(--sobre-rojo); overflow: clip; }
+  .cab__menu::before, .cab__si::before { content: ''; position: absolute; z-index: -1; inset: 0 -2rem 0 .9rem; background: var(--rojo); transform: skewX(-12deg); transition: background-color .2s; } .cab__menu:focus-visible, .cab__si:focus-visible { outline-offset: -6px; }
+  .cab__si:hover::before { background: var(--papel); } .cab__si:hover { color: var(--tinta); }
+  @media (min-width: 64rem) {
+    .cab__menu { display: none; } .cab__si { display: flex; padding: 0 var(--margen) 0 2.75rem; } .cab__logo { width: 7.75rem; } .cab__logo img { top: .5rem; } .cab[data-baja] .cab__logo img { transform: scale(.54); }
+    .cab__nav { display: block; margin-left: clamp(.75rem, 2vw, 2.5rem); } .cab__ul { display: flex; height: 100%; } .cab__ul a { position: relative; isolation: isolate; display: flex; align-items: center; height: 100%; padding-inline: clamp(.5rem, 1.15vw, 1.35rem); font: 800 1.3125rem/1 var(--f-t); font-stretch: 68%; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+    .cab__ul a::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--tinta-2); transform: skewX(-12deg) scaleY(0); transform-origin: 50% 100%; transition: transform .28s var(--sale); } .cab__ul a::after { content: ''; position: absolute; inset: auto 0 0; height: 5px; background: var(--rojo); transform: translateX(-.4rem) skewX(-12deg) scaleX(0); transform-origin: 0 50%; transition: transform .28s var(--sale); }
+    .cab__ul a:hover::before { transform: skewX(-12deg); } .cab__ul a[aria-current]::after { transform: translateX(-.4rem) skewX(-12deg); } .cab__ul a:focus-visible { outline-offset: -5px; }
+    .cab__len { display: grid; place-items: center; min-width: 3.25rem; font: 800 1.125rem/1 var(--f-t); font-stretch: 75%; text-decoration: none; } .cab__len:hover { text-decoration: underline; text-decoration-thickness: 3px; } .cab__hoy { margin-left: auto; } .cab__hoy + .cab__len { margin-left: 0; }
+    .cab__hoy { display: none; }
+  }
+  @media (min-width: 64rem) and (max-width: 82.49rem) { .cab__len { margin-left: auto !important; } }
+  @media (min-width: 82.5rem) { .cab__hoy { display: grid; align-content: center; justify-items: end; gap: .15rem; padding-right: .75rem; line-height: 1.2; font-size: .9375rem; color: var(--suave); } .cab__hoy a { font: 800 1.375rem/1 var(--f-t); font-stretch: 75%; color: var(--papel); text-decoration: none; font-variant-numeric: tabular-nums; } .cab__hoy a:hover { text-decoration: underline; } }
+  @media (min-width: 64rem) and (max-width: 77.99rem) { .cab__si { white-space: normal; line-height: 1.05; min-width: 9.5rem; } .cab__si span { max-width: 8.5rem; } }
+  .menu { border: 0; padding: 0; margin: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; background: var(--tinta); color: var(--papel); overflow: hidden auto; overscroll-behavior: contain; }
+  .menu[open] { display: grid; grid-template-rows: auto 1fr auto auto; } .menu > img { position: absolute; z-index: 0; right: -32vw; bottom: -4vh; width: 108vw; max-width: none; height: auto; opacity: .2; } .menu > :not(img) { position: relative; }
+  .menu__x { justify-self: end; min-height: var(--cab); padding-inline: var(--margen); font: 900 1.375rem/1 var(--f-t); font-stretch: 70%; text-transform: uppercase; } .menu nav { align-self: center; padding-inline: var(--margen); }
+  .menu__ul a { display: block; padding-block: .18em; font: 900 min(15.5vw, 9.6vh, 6rem)/1 var(--f-t); font-stretch: 62%; text-transform: uppercase; text-decoration: none; } .menu__ul a:hover { color: #ff5a68; }
+  .menu__pie { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; padding: 1rem var(--margen) 1.5rem; } .menu__pie span { flex-basis: 100%; font-weight: 600; } .menu__pie a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
+  @media (prefers-reduced-motion: no-preference) { .menu[open] { animation: entra .4s var(--sale); } @keyframes entra { from { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); } to { clip-path: polygon(-30% 0, 100% 0, 100% 100%, 0 100%); } } }
+  main:focus { outline: none; }
+  .pie { background: var(--tinta); color: var(--papel); padding-bottom: 2.5rem; overflow: clip; }
+  .pie__alto { position: relative; padding-block: clamp(4.5rem, 9vw, 9rem) clamp(3.5rem, 7vw, 7rem); } .pie__foto { position: absolute; inset: 0 0 0 auto; width: 100%; } .pie__foto img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 60%; filter: brightness(.34); }
+  .pie__lema { position: relative; display: grid; gap: 2rem; justify-items: start; } .pie__escudo { width: clamp(13rem, 58vw, 17rem); height: auto; } .pie__lema > div { display: grid; gap: 1.25rem; } .pie__est { font-size: var(--t-l); font-weight: 600; }
+  .pie__fila { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 1.5rem; padding-top: clamp(2.5rem, 5vw, 4.5rem); } .pie__fila > div:nth-child(-n+2) { grid-column: 1 / -1; }
+  .pie h2 { font: 900 1.625rem/1 var(--f-t); font-stretch: 65%; text-transform: uppercase; margin-bottom: .9rem; } address { font-style: normal; margin-bottom: .25rem; }
+  .pie__fila a { display: inline-flex; align-items: center; min-height: 2.5rem; text-decoration: none; } .pie__fila a:hover, .pie__fila div > a, .pie__nota a { text-decoration: underline; } .pie__nota { grid-column: 1 / -1; color: var(--suave); max-width: 60rem; } .pie__nota a { display: inline; }
+  @media (min-width: 60rem) {
+    .pie__foto { width: 62%; clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%); } .pie__foto img { filter: brightness(.62); } .pie__lema { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(2.5rem, 5vw, 6rem); } .pie__escudo { width: clamp(18rem, 27vw, 27rem); } .pie__lema .titulo { font-size: clamp(4rem, 8.2vw, 9.5rem); max-width: 7em; }
+    .pie__fila { grid-template-columns: 1.1fr 1.4fr 1.6fr 1fr; gap: 3rem 2.5rem; } .pie__fila > div:nth-child(-n+2) { grid-column: auto; } .pie__dos { columns: 2; }
+  }
+  .barra { position: fixed; z-index: 30; inset: auto 0 0; display: grid; grid-auto-flow: column; grid-template-columns: 1fr; grid-auto-columns: 1fr; background: var(--tinta); padding-bottom: env(safe-area-inset-bottom); overflow: clip; }
+  .barra:not(:has(> :nth-child(3))) { grid-template-columns: 2fr 3fr; }
+  .barra a { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; text-align: center; min-height: var(--barra); padding: .25rem .5rem; color: var(--papel); font: 900 1.375rem/1 var(--f-t); font-stretch: 70%; text-transform: uppercase; text-decoration: none; } .barra a:focus-visible { outline-color: var(--papel); outline-offset: -5px; }
+  .barra .barra__si::before { content: ''; position: absolute; z-index: -1; inset: 0 -2rem 0 0; background: var(--rojo); transform: skewX(-12deg); }
+  @media (min-width: 60rem) { .barra { display: none; } }
+</style>

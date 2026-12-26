@@ -1,0 +1,47 @@
+---
+import { texto, textos, clases, clasesConfirmadas, dias, hora, nombres, type Lang } from '../lib/web';
+const { lang } = Astro.props as { lang: Lang }; const es = lang === 'es', x = (a: string, b: string) => (es ? a : b), t = texto(lang);
+const sem = [...Array(Math.max(5, ...clases.map((c) => c.dia + 1))).keys()];
+const ids = [...new Set(clases.map((c) => c.id))].sort((a, b) => clases.filter((c) => c.id === b).length - clases.filter((c) => c.id === a).length);
+---
+<section class="campo negro" id="clases" aria-labelledby="cla-t">
+  <div class="marco cla" data-cla style={`--n:${sem.length}`}>
+    <div class="cla__cab"><h2 class="titulo" id="cla-t">{t(textos.clasesTitulo)}</h2><p class="entrada">{t(textos.clasesTexto)}</p>
+      {!clasesConfirmadas && <p class="aviso">{x('Horario de muestra, hecho con carteles antiguos de la escuela. Antes de publicar la web hay que confirmarlo.', "Horari de mostra, fet amb cartells antics de l'escola. Abans de publicar el web cal confirmar-lo.")}</p>}</div>
+    <div class="filtros" role="group" aria-label={x('Filtrar por disciplina', 'Filtrar per disciplina')}><button type="button" aria-pressed="true" data-f="">{x('Todas', 'Totes')}</button>{ids.map((id) => <button type="button" aria-pressed="false" data-f={id}>{nombres[id][lang]}</button>)}</div>
+    <div class="dias" role="group" aria-label={x('Elegir día', 'Triar dia')}>{(es ? ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] : ['Dl', 'Dt', 'Dc', 'Dj', 'Dv', 'Ds', 'Dg']).slice(0, sem.length).map((t, d) => <button type="button" aria-pressed="false" data-dia={d}><span aria-hidden="true">{t}</span><span class="oculto">{dias[lang][d]}</span></button>)}</div>
+    <ol class="semana">{sem.map((d) => <li data-d={d}><h3>{dias[lang][d]}</h3><ul class="dia">{clases.filter((c) => c.dia === d).sort((a, b) => a.de.localeCompare(b.de)).map((c) => (
+      <li data-id={c.id} data-de={+c.de.slice(0, 2) * 60 + +c.de.slice(3)}><a href="#primera" data-elige={c.id} data-cuando={`${dias[lang][d].toLowerCase()} ${x('a las', 'a les')} ${hora(c.de)}`}><b>{hora(c.de)}</b> <span>{nombres[c.id][lang]}</span> <small>{x('hasta las', 'fins a les')} {hora(c.a)}</small></a></li>))}</ul></li>)}</ol>
+    <p class="proxima" data-proxima data-txt={x('La próxima:', 'La propera:')} aria-live="polite"></p>
+  </div>
+</section>
+<script>
+  const r = document.querySelector<HTMLElement>('[data-cla]')!, bs = [...r.querySelectorAll<HTMLButtonElement>('[data-f]')], cs = [...r.querySelectorAll<HTMLElement>('.dia > li')], px = r.querySelector<HTMLElement>('[data-proxima]')!;
+  let f = '', dia: number | undefined;
+  // En el móvil se ve un día cada vez: el de la próxima clase, hasta que se elige otro. Al filtrar salen todos los días
+  const sem = r.querySelector<HTMLElement>('.semana')!, ds = [...r.querySelectorAll<HTMLButtonElement>('[data-dia]')];
+  const ver = (d: number) => { sem.classList.toggle('uno', !f); r.classList.toggle('filtrada', !!f); sem.querySelectorAll<HTMLElement>('[data-d]').forEach((l) => l.classList.toggle('ver', +l.dataset.d! === d)); ds.forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.dia! === d))); };
+  ds.forEach((b) => b.addEventListener('click', () => ver((dia = +b.dataset.dia!))));
+  const marca = () => {
+    const a = (window as any).garraAhora?.(); if (!a) return;
+    r.querySelectorAll('[data-d]').forEach((d) => d.classList.toggle('hoy', +(d as HTMLElement).dataset.d! === a.d));
+    const v = cs.filter((c) => !f || c.dataset.id === f), t = (c: HTMLElement) => { const k = (+(c.closest('[data-d]') as HTMLElement).dataset.d! - a.d) * 1440 + +c.dataset.de! - a.m; for (let s = k < 0 ? 1 : 0; s < 5; s++) { const q = k + s * 10080; if (!(window as any).garraCerrado?.(Math.floor((a.m + q) / 1440))) return q; } return 1e9; };
+    const p = v.sort((q, w) => t(q) - t(w))[0]; cs.forEach((c) => c.classList.toggle('sig', c === p));
+    ver(dia ?? +((p?.closest('[data-d]') as HTMLElement)?.dataset.d ?? 0));
+    const l = p && t(p) < 10080 ? p.querySelector('a') : null; if (!l) p?.classList.remove('sig'); px.textContent = l ? `${px.dataset.txt} ${l.querySelector('span')!.textContent}, ${l.dataset.cuando}.` : ''; document.querySelectorAll('[data-proxima-copia]').forEach((e) => (e.textContent = px.textContent));
+  };
+  bs.forEach((b) => b.addEventListener('click', () => { f = b.dataset.f!; bs.forEach((o) => o.setAttribute('aria-pressed', String(o === b))); cs.forEach((c) => (c.hidden = !!f && c.dataset.id !== f)); r.querySelectorAll('[data-d]').forEach((d) => d.classList.toggle('vacio', !d.querySelector('.dia > li:not([hidden])'))); marca(); }));
+  document.addEventListener('ahora', marca); marca();
+</script>
+<style>
+  .cla { display: grid; gap: 2rem; } .cla__cab { display: grid; gap: 1.25rem; }
+  .filtros { display: flex; flex-wrap: wrap; gap: .25rem; } .filtros button { min-height: 2.75rem; padding: .4rem 1.1rem; font-weight: 600; background: var(--paso); transition: background-color .15s; } .filtros button:hover { background: #3a3333; } .filtros button[aria-pressed='true'] { background: var(--papel); color: var(--tinta); }
+  .semana { display: grid; gap: 2rem; } h3 { font: 900 1.875rem/1 var(--f-t); font-stretch: 65%; text-transform: uppercase; margin-bottom: .75rem; }
+  .dia { display: grid; gap: .25rem; } .dia a { display: grid; grid-template-columns: 4.4rem 1fr auto; align-items: baseline; gap: .25rem .5rem; padding: .85rem 1rem; text-decoration: none; background: var(--paso); transition: background-color .15s; }
+  .dia b { font: 900 1.75rem/1 var(--f-t); font-stretch: 68%; font-variant-numeric: tabular-nums; } .dia span { font-weight: 600; } .dia small { font-size: .9375rem; color: var(--suave); }
+  .dia a:hover { background: var(--papel); color: var(--tinta); } .dia a:hover small { color: var(--tinta); } .sig a { background: var(--rojo); color: var(--sobre-rojo); } .sig small { color: var(--sobre-rojo); } .proxima { font-weight: 600; min-height: 1.6em; }
+  .dias { display: none; }
+  @media (max-width: 59.99rem) { .vacio, .uno > li:not(.ver) { display: none; } .uno { min-height: 17.5rem; align-content: start; } .cla:not(.filtrada) .dias { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: .25rem; margin-top: -.75rem; }
+    .dias button { position: relative; isolation: isolate; min-height: 3.5rem; font: 900 1.5rem/1 var(--f-t); font-stretch: 68%; text-transform: uppercase; } .dias button::before { content: ''; position: absolute; z-index: -1; inset: 0 .2rem; background: var(--paso); transform: skewX(-12deg); } .dias [aria-pressed='true'] { color: var(--tinta); } .dias [aria-pressed='true']::before { background: var(--papel); } }
+  @media (min-width: 60rem) { .cla__cab { grid-template-columns: 1fr 1fr; column-gap: 4rem; align-items: end; } .cla__cab .aviso { grid-column: 1/-1; } .semana { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: .25rem; } .vacio h3 { opacity: .55; } .dia a { grid-template-columns: 1fr; gap: 0; padding: 1rem 1.1rem 1.1rem; } .dia b { font-size: 3rem; } h3 { font-size: 2.25rem; } .dia span { font-size: 1.125rem; } }
+</style>
