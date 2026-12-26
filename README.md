@@ -23,7 +23,7 @@ npm run build
 ## Publicar
 La web va en Cloudflare (`wrangler.jsonc`), en la cuenta de Suli: https://escuela-lucha-garra.selbouazi.workers.dev
 
-La primera versión se subió a mano. Para que cada cambio en `main` se publique solo, falta conectar este repo en Cloudflare (*Settings* → *Builds*; compilar con `npm run build` y publicar con `npx wrangler deploy`), y para que lo haga también al guardar en el panel, el paso 7 de `studio/LEEME.md`. Después, `seActualizaSola: true` en `studio/proyecto.json`.
+Cada cambio en `main` se publica solo: Cloudflare compila con `npm run build` y sube con `npx wrangler deploy`. Al guardar en el panel pasa lo mismo, con un aviso (webhook) de Sanity a Cloudflare; ver el paso 7 de `studio/LEEME.md`.
 
 Con `"publicado": false` Google no la indexa, el pie avisa de que es una propuesta y existe `/propuesta/`. Con `true`, la compilación se para si falta el dominio, el WhatsApp, el horario de clases confirmado o los datos legales.
 Para enseñarla antes: `$env:SITIO='https://la-direccion'; npm run build` (así sale la imagen al pasar el enlace por WhatsApp).
