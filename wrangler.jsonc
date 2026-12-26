@@ -1,0 +1,8 @@
+{
+  // Cómo publica Cloudflare la web: `npm run build` la monta en dist/ y `npx wrangler deploy` la sube.
+  // Va en la cuenta de Suli. Antes de lanzar nada a mano, mirar `npx wrangler whoami`.
+  "name": "escuela-lucha-garra",
+  "compatibility_date": "2026-12-17",
+  "send_metrics": false,
+  "assets": { "directory": "./dist", "html_handling": "force-trailing-slash", "not_found_handling": "404-page" }
+}
