@@ -27,7 +27,7 @@ El aspecto del panel está en `vista/`: `Inicio.tsx` (portada), `Hoja.tsx` (las 
 Al compilar, `scripts/cms.mjs` lee lo publicado y escribe `src/data/contenido.json`. Si Sanity no responde o algo está mal rellenado, la web se queda con lo último bueno.
 
 ## Puesta en marcha (una vez)
-Hechos el 26/12/2026: pasos 1 a 5. Proyecto «Garra» (`tzaw1yph`), en la cuenta de Suli; panel en https://garra-bellvei.sanity.studio. Faltan el 6 y el 7. Si se cambia algo de `studio/`, `npm run deploy` lo actualiza.
+Hechos el 26/12/2026: todos menos el 6. Proyecto «Garra» (`tzaw1yph`), en la cuenta de Suli; panel en https://garra-bellvei.sanity.studio. Falta el 6. Si se cambia algo de `studio/`, `npm run deploy` lo actualiza.
 
 1. **Entrar:** en `studio/`, `npm install` y `node sanity.mjs login` (con la cuenta de Suli, GitHub).
 2. **Crear el proyecto** y copiar su ID en `proyecto.json`. Tiene que ser público porque la web lo lee sin clave; no hay nada privado dentro.
