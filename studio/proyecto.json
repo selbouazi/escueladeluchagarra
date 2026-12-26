@@ -3,5 +3,6 @@
   "projectId": "tzaw1yph",
   "dataset": "production",
   "studioHost": "garra-bellvei",
-  "webUrl": ""
+  "webUrl": "https://escuela-lucha-garra.selbouazi.workers.dev/",
+  "seActualizaSola": false
 }

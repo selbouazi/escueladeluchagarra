@@ -28,7 +28,7 @@ export function Inicio() {
     {error && <p className="v-tira" role="alert">No hay internet o has salido de tu cuenta. Vuelve a cargar la página.</p>}
     <div className="v-guia"><p><b>O toca lo que quieras cambiar en tu web.</b> Lo que lleva un lápiz se puede tocar.</p><div role="group" aria-label="Idioma">{(['es', 'ca'] as Lang[]).map((l) => <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>{l === 'es' ? 'Castellano' : 'Catalán'}</button>)}</div></div>
     {d ? <VistaCtx.Provider value={{ lang, pide: pon }}><Aviso d={d} /><Portada d={d} /><Disciplinas d={d} /><div id="v-clases"><Semana d={d} /></div><Infantil d={d} /><Primera d={d} /><Opiniones d={d} /><Crono d={d} /><Donde d={d} /><Pie d={d} />{jefe && <p className="v-avanzado"><IntentLink intent="edit" params={{ id: 'textos', type: 'textos' }}>Modo avanzado</IntentLink> (solo lo ves tú, que administras el panel)</p>}</VistaCtx.Provider> : !error && <p className="v-carga">Abriendo tu web…</p>}
-    {d && pide && <Hoja key={`${pide.doc}${pide.campo ?? ''}`} d={d} pide={pide} pon={pon} cierra={() => setPide(null)} hecho={(des) => { setPide(null); setMsg({ t: web ? 'Guardado. En unos minutos sale en la web.' : 'Guardado.', des }) }} />}
+    {d && pide && <Hoja key={`${pide.doc}${pide.campo ?? ''}`} d={d} pide={pide} pon={pon} cierra={() => setPide(null)} hecho={(des) => { setPide(null); setMsg({ t: proyecto.seActualizaSola ? 'Guardado. En unos minutos sale en la web.' : 'Guardado.', des }) }} />}
     <div className="v-msg" role="status">{msg && <><b>{msg.t}</b>{msg.des && <button type="button" onClick={deshaz}>Deshacer</button>}<button type="button" onClick={() => setMsg(null)}>Vale</button></>}</div>
   </div></div>
 }

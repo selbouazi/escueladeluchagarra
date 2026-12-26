@@ -7,8 +7,8 @@ import contenido from './src/data/contenido.json' with { type: 'json' };
 // Dominio definitivo. Vacío hasta que se registre uno.
 const DOMINIO = '';
 // Mientras es propuesta vale la dirección donde esté subida: $env:SITIO='https://…'; npm run build
-const { SITIO, CF_PAGES_URL, VERCEL_PROJECT_PRODUCTION_URL: V } = process.env;
-const site = (web.publicado && DOMINIO) || SITIO || (V && `https://${V}`) || CF_PAGES_URL || 'http://localhost:4321';
+const { SITIO, WORKERS_CI, CF_PAGES_URL, VERCEL_PROJECT_PRODUCTION_URL: V } = process.env;
+const site = (web.publicado && DOMINIO) || SITIO || (WORKERS_CI && 'https://escuela-lucha-garra.selbouazi.workers.dev') || (V && `https://${V}`) || CF_PAGES_URL || 'http://localhost:4321';
 
 const { contacto, clases } = contenido;
 if (web.publicado && process.argv.includes('build')) {

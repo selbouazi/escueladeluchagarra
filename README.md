@@ -21,7 +21,9 @@ npm run build
 | Imagen al compartir el enlace | `node scripts/og.mjs`, con la web en marcha en el puerto 4388 |
 
 ## Publicar
-La web va en Cloudflare (`wrangler.jsonc`), en la cuenta de Suli: cada cambio en `main` la compila con `npm run build` y la sube con `npx wrangler deploy`. Allí, la variable de compilación `SITIO` lleva la dirección de la web.
+La web va en Cloudflare (`wrangler.jsonc`), en la cuenta de Suli: https://escuela-lucha-garra.selbouazi.workers.dev
+
+La primera versión se subió a mano. Para que cada cambio en `main` se publique solo, falta conectar este repo en Cloudflare (*Settings* → *Builds*; compilar con `npm run build` y publicar con `npx wrangler deploy`), y para que lo haga también al guardar en el panel, el paso 7 de `studio/LEEME.md`. Después, `seActualizaSola: true` en `studio/proyecto.json`.
 
 Con `"publicado": false` Google no la indexa, el pie avisa de que es una propuesta y existe `/propuesta/`. Con `true`, la compilación se para si falta el dominio, el WhatsApp, el horario de clases confirmado o los datos legales.
 Para enseñarla antes: `$env:SITIO='https://la-direccion'; npm run build` (así sale la imagen al pasar el enlace por WhatsApp).
