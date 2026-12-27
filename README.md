@@ -14,7 +14,8 @@ npm run build
 | Si es propuesta o web publicada | `src/data/web.json` |
 | Textos fijos (botones pequeños, formulario, páginas legales) | `src/components/` |
 | Colores y letra | `src/styles/global.css` |
-| Dominio | `DOMINIO`, en `astro.config.mjs` |
+| El panel ya compilado, el que se abre en `/panel/` | `public/panel/`. No se toca a mano: `npm run web` en `studio/` |
+| Dominio | `DOMINIO`, en `astro.config.mjs`, y permitirlo en Sanity (paso 5 de `studio/LEEME.md`) |
 | Escudo y fotos (originales en `originales/`, que no está en el repo) | `npm run imagenes` recorta y prepara escudo, fotos, serigrafía del saco e iconos |
 | Saco 3D | `src/lib/saco3d.ts` (three.js). Al cambiarlo, `node scripts/saco-fijo.mjs` rehace la imagen fija y `node scripts/saco-ver.mjs` lo golpea y guarda capturas |
 | Muñeco de las disciplinas | `blender -b -P blender/muneco.py -- todas 900 96` y `npm run imagenes` |

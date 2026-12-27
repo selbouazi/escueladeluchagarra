@@ -13,6 +13,8 @@ import escudo from '../public/img/escudo-m.webp'
 
 const FIJOS = new Set<string>(UNICOS)
 const ACCIONES = new Set(['publish', 'discardChanges', 'restore'])
+// Cómo se entra, en español y con lo de la escuela delante
+const ENTRAR: Record<string, string> = { google: 'Entrar con Google', sanity: 'Entrar con correo y contraseña', github: 'Suli (GitHub)' }
 
 export default defineConfig({
   name: 'garra',
@@ -21,6 +23,7 @@ export default defineConfig({
   projectId: proyecto.projectId || 'falta-id',
   dataset: proyecto.dataset,
   theme: tema,
+  auth: { redirectOnSingle: false, providers: (hay) => Object.entries(ENTRAR).flatMap(([name, title]) => hay.filter((p) => p.name === name).map((p) => ({ ...p, title }))) },
   studio: { components: { navbar: Barra } },
   // Se abre en «Mi web», que es la web dibujada para tocarla; «Lista» son las pantallas de siempre
   tools: (previas) => [{ name: 'inicio', title: 'Mi web', icon: HomeIcon, component: Inicio }, ...previas],

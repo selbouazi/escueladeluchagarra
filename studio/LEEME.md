@@ -1,5 +1,7 @@
 # Panel de Garra
 
+Está en la dirección de la web, en `/panel/`: https://escuela-lucha-garra.selbouazi.workers.dev/panel/. Se puede guardar en la pantalla de inicio del móvil, como una aplicación.
+
 Lo abre la escuela desde el móvil o el ordenador. Está pensado para quien no sabe de ordenadores: no hay menús, ni borradores, ni nada de Sanity a la vista.
 
 1. **Seis botones grandes:** clases, a qué hora abrimos, avisar de que cerramos, poner un aviso, teléfono y redes, y fotos.
@@ -27,13 +29,14 @@ El aspecto del panel está en `vista/`: `Inicio.tsx` (portada), `Hoja.tsx` (las 
 Al compilar, `scripts/cms.mjs` lee lo publicado y escribe `src/data/contenido.json`. Si Sanity no responde o algo está mal rellenado, la web se queda con lo último bueno.
 
 ## Puesta en marcha (una vez)
-Hechos el 26/12/2026: todos menos el 6. Proyecto «Garra» (`tzaw1yph`), en la cuenta de Suli; panel en https://garra-bellvei.sanity.studio. Falta el 6. Si se cambia algo de `studio/`, `npm run deploy` lo actualiza.
+Hechos el 26/12/2026: todos menos el 6. Proyecto «Garra» (`tzaw1yph`), en la cuenta de Suli; panel en https://garra-bellvei.sanity.studio. Falta el 6. **Si se cambia algo de `studio/`,** `npm run web` deja el panel nuevo en `public/panel/`; se sube al repo y sale con la web.
 
 1. **Entrar:** en `studio/`, `npm install` y `node sanity.mjs login` (con la cuenta de Suli, GitHub).
 2. **Crear el proyecto** y copiar su ID en `proyecto.json`. Tiene que ser público porque la web lo lee sin clave; no hay nada privado dentro.
    `node sanity.mjs projects create "Garra" --dataset=production --dataset-visibility=public`
 3. **Cargar lo que ya tiene la web:** en la raíz, `npm run carga`; en `studio/`, `npm run cargar`. No pisa lo que ya haya en el panel.
 4. **Probarlo:** en `studio/`, `npm run dev` y abrir http://localhost:3333. Para verlo en la web local, `npm run cms` en la raíz.
-5. **Publicar el panel:** `npm run deploy` en `studio/`. Queda en `https://garra-bellvei.sanity.studio` si el nombre está libre.
+5. **Publicar el panel:** `npm run web` en `studio/` y subir los cambios. La dirección de la web tiene que estar permitida en el proyecto: `node sanity.mjs cors add https://la-direccion --credentials`. **Al poner el dominio definitivo hay que repetirlo con él**, o no dejará entrar.
+   `npm run deploy` lo publica también en https://garra-bellvei.sanity.studio, pero ahí Sanity lo enseña dentro de su propia página.
 6. **Invitar a la escuela**, cuando digan que sí: sanity.io/manage → proyecto → *Members* → su correo, como *Administrator*. En el plan gratis los demás papeles solo miran, no cambian nada. Entran con Google o con correo y contraseña, no con GitHub: así no ven el modo avanzado. Hazlo con ellos, en su móvil, y guarda el panel en la pantalla de inicio.
 7. **Que la web se actualice sola:** cuando la web esté en un hosting, crear ahí un *deploy hook* y ponerlo en sanity.io/manage → *API* → *Webhooks* (dataset `production`; create, update y delete; método POST). Poner también la dirección de la web en `webUrl` de `proyecto.json` y volver a publicar el panel: sale el botón «Ver mi web».

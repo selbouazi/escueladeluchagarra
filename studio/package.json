@@ -8,6 +8,7 @@
     "dev": "node sanity.mjs dev",
     "build": "node sanity.mjs build",
     "deploy": "node sanity.mjs deploy",
+    "web": "node web.mjs",
     "validar": "node sanity.mjs schema validate",
     "cargar": "node sanity.mjs dataset import carga/garra.ndjson production --missing"
   },
