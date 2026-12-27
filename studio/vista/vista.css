@@ -68,3 +68,14 @@ div:has(> div > div > form > .v-caja) { max-width: 100rem !important; } .v-caja 
 .v-msg { position: fixed; z-index: 20; left: 50%; bottom: 1.25rem; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem 1.25rem; width: max-content; max-width: calc(100vw - 2rem); padding: .75rem 1.5rem; background: #157347; color: #fff; --texto: #fff; font-size: 1.125rem; box-shadow: 0 .75rem 2rem rgb(0 0 0 / .35); } .v-msg:empty { display: none; } .v-msg button { min-height: 3rem; padding: 0 .5rem; font-weight: 800; text-decoration: underline; text-underline-offset: .25em; }
 .v-avanzado { padding: 1rem var(--m) 5rem; background: var(--tinta); color: #bdb6b5; --texto: var(--papel); } .v-avanzado a { text-decoration: underline; }
 .v-facil .vista { overflow-x: clip; } .v-facil .v-sec p.v-nota .v-toca { display: inline; padding-right: 0; } .v-facil .v-horas--esp { padding-right: 2.6rem; }
+/* La entrada: es la pantalla de Sanity con la piel de la web y sin su pie. Los textos, en entrada.ts */
+#sanity > :has(a[href*='/auth/login/']) { background: #161313; color: #f7f7f6;
+  & [data-ui='Card'] { background: none; border: 0; box-shadow: none; color: inherit; } & [data-ui='Container'] { width: min(100%, 23rem); min-width: 0; }
+  & [data-ui='Flex']:has(> [data-sanity-icon='sanity-logo']) { display: none; }
+  & [data-ui='Flex']:has(> div > img) { justify-content: center; } & [data-ui='Flex']:has(> div > img) > [data-ui='Flex'] { display: none; } & div:has(> img) { width: 9.5rem; height: 9.5rem; }
+  & h2 { margin: 0 0 1rem; font-family: Archivo, sans-serif; font-size: 2.75rem; font-weight: 900; font-variation-settings: 'wdth' 62; line-height: 1; word-spacing: .12em; text-transform: uppercase; text-wrap: balance; color: inherit; } & [data-ui='Text']:not(a *) { color: inherit; }
+  & a[data-ui='Button'] { display: grid; align-items: center; min-height: 3.5rem; border-radius: 0; box-shadow: none; background: #272222; color: #f7f7f6; transition: background-color .15s, color .15s; } & a[data-ui='Button'] * { color: inherit; font-family: Archivo, sans-serif; font-size: 1.0625rem; font-weight: 700; }
+  & a [data-ui='Text']:has(> span:empty) { display: none; } & a[href*='/login/github'] svg * { fill: currentColor; } & a[href*='/login/github'] { min-height: 2.75rem; background: none; } & a[href*='/login/github'] * { font-size: 1rem; font-weight: 400; }
+  & a[href*='/login/google'] { background: #f7f7f6; color: #161313; } & a[data-ui='Button']:hover { background: #cf0a20; color: #fff; } & a:focus-visible { outline: 3px solid #f7f7f6; outline-offset: 3px; }
+  @media (max-height: 34rem) { & div:has(> img) { width: 5rem; height: 5rem; } & h2 { font-size: 2rem; margin: 0; } }
+}

@@ -8,7 +8,7 @@ import { clave, fechaLarga, guarda, hoy, minutos, suma, type Cambio } from './gu
 
 export type Pide = { doc: string; tipo: string; campo?: string; que: string }
 type E = { d: Datos; pide: Pide; pon: (p: Pide) => void }
-type Listo = { titulo: string; ayuda?: string; cuerpo: ReactNode; error?: string | null; cambios?: () => Cambio[] | Promise<Cambio[]>; tocado?: boolean; quitar?: { texto: string; seguro: string; cambios: () => Cambio[] }; guardar?: string }
+type Listo = { titulo: string; ayuda?: string; cuerpo: ReactNode; error?: string | null; cambios?: () => Cambio[] | Promise<Cambio[]>; tocado?: boolean; quitar?: { texto: string; seguro: string; cambios: () => Cambio[] }; guardar?: string; sinPreguntar?: boolean }
 
 /* ---------- Piezas ---------- */
 const Campo = ({ t, ayuda, children }: { t: string; ayuda?: string; children: ReactNode }) => <label className="h-campo"><b>{t}</b>{ayuda && <small>{ayuda}</small>}{children}</label>
@@ -56,7 +56,7 @@ function Clase({ d, pide }: E): Listo {
 }
 function Confirmar({ d }: E): Listo {
   const si = !!d.clases?.confirmado
-  return { titulo: si ? 'El horario está repasado' : '¿Está bien el horario de clases?', ayuda: si ? 'La web lo enseña sin avisos.' : 'La web dice que es orientativo. Repásalo y, si está bien, quitamos esa frase.', cuerpo: null, tocado: true, guardar: si ? 'Volver a decir que es orientativo' : 'Sí, está bien', cambios: () => [{ id: 'clases', tipo: 'clases', set: { confirmado: !si } }] }
+  return { titulo: si ? 'El horario está repasado' : '¿Está bien el horario de clases?', ayuda: si ? 'La web lo enseña sin avisos.' : 'La web dice que es orientativo. Repásalo y, si está bien, quitamos esa frase.', cuerpo: null, tocado: true, sinPreguntar: true, guardar: si ? 'Volver a decir que es orientativo' : 'Sí, está bien', cambios: () => [{ id: 'clases', tipo: 'clases', set: { confirmado: !si } }] }
 }
 
 function Apertura({ d }: E): Listo {
@@ -78,7 +78,7 @@ function Especiales({ d }: E): Listo {
 }
 function Aviso({ d }: E): Listo {
   const a = d.aviso ?? {}, t = useDos(a.texto, true), [h, setH] = useState<string>(a.hasta ?? ''), puesto = !!a.activo && !!a.texto?.es
-  return { titulo: puesto ? 'El aviso de la web' : 'Poner un aviso en la web', ayuda: 'Sale arriba del todo, lo primero que se lee. Por ejemplo: «En agosto abrimos solo por la tarde».', tocado: !puesto || t.toca || h !== (a.hasta ?? ''), guardar: puesto ? 'Guardar' : 'Poner el aviso', error: !t.es.trim() ? 'Escribe el aviso.' : h && h < hoy() ? 'Ese día ya ha pasado.' : null,
+  return { titulo: puesto ? 'El aviso de la web' : 'Poner un aviso en la web', ayuda: 'Sale arriba del todo, lo primero que se lee. Por ejemplo: «En agosto abrimos solo por la tarde».', tocado: !puesto || t.toca || h !== (a.hasta ?? ''), sinPreguntar: !puesto && !t.toca && !h, guardar: puesto ? 'Guardar' : 'Poner el aviso', error: !t.es.trim() ? 'Escribe el aviso.' : h && h < hoy() ? 'Ese día ya ha pasado.' : null,
     cambios: () => [{ id: 'aviso', tipo: 'aviso', set: { activo: true, texto: { ...t.valor, _type: 'corto' }, ...(h && { hasta: h }) }, unset: ['desde', ...(h ? [] : ['hasta'])] }], quitar: puesto ? { texto: 'Quitar el aviso', seguro: 'Sí, quitarlo', cambios: () => [{ id: 'aviso', tipo: 'aviso', set: { activo: false } }] } : undefined,
     cuerpo: <>{t.ui('Qué quieres decir')}<Campo t="¿Hasta qué día?" ayuda="Se quita solo al acabar ese día. Vacío: hasta que lo quites tú."><input type="date" min={hoy()} value={h} onChange={(e) => setH(e.target.value)} /></Campo></> }
 }
@@ -140,7 +140,7 @@ const cual = ({ doc, tipo, campo = '' }: Pide): ((e: E) => Listo) => tipo === 'd
 
 export function Hoja({ d, pide, pon, cierra, hecho }: E & { cierra: () => void; hecho: (deshacer: () => Promise<void>) => void }) {
   const [usa] = useState(() => cual(pide)), [foto0] = useState(d), h = usa({ d: foto0, pide, pon }), c = useClient({ apiVersion: '2025-02-19' }), ref = useRef<HTMLDialogElement>(null), [va, setVa] = useState(false), [mal, setMal] = useState(''), [pregunta, setPregunta] = useState<'' | 'salir' | 'quitar'>('')
-  const conCambios = !!h.cambios && !!h.tocado && !['Poner el aviso'].includes(h.guardar ?? ''), sal = () => { if (va) return; if (conCambios && h.guardar !== 'Sí, es el de verdad' && !pregunta) setPregunta('salir'); else cierra() }
+  const conCambios = !!h.cambios && !!h.tocado && !h.sinPreguntar, sal = () => { if (va) return; if (conCambios && !pregunta) setPregunta('salir'); else cierra() }
   useEffect(() => { const e = ref.current!; e.showModal(); const k = pide.doc === 'contacto' && e.querySelector<HTMLInputElement>(`#h-${pide.campo?.split('.').pop()}`); if (k) { k.focus(); k.scrollIntoView({ block: 'center' }) } else e.querySelector<HTMLElement>('h2')?.focus() }, [])
   const haz = async (f: () => Cambio[] | Promise<Cambio[]>) => { setVa(true); setMal(''); try { const des = await guarda(c, await f()); hecho(des) } catch (e: any) { setVa(false); setMal(/permission|403|Insufficient/i.test(String(e?.message)) ? 'Tu cuenta no tiene permiso para cambiar la web.' : 'No se ha guardado. Mira si tienes internet y vuelve a probar.') } }
   return <dialog ref={ref} className="hoja" aria-labelledby="hoja-t" onCancel={(e) => { e.preventDefault(); sal() }}>

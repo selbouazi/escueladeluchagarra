@@ -24,12 +24,12 @@ El *Modo avanzado* (al final de la página, solo para quien entra con GitHub, qu
 No está en el panel: el diseño, el saco 3D, el cronómetro, los textos pequeños del formulario y las páginas legales (salvo los datos del titular).
 
 ## Cómo funciona
-El aspecto del panel está en `vista/`: `Inicio.tsx` (portada), `Hoja.tsx` (las ventanas de cambiar), `guardar.ts` (guardar y deshacer), `Barra.tsx` (esconde la barra de Sanity), `ConVista.tsx` (vista en el modo avanzado), `Secciones.tsx`, `vista.css` y `tema.ts`. Es una copia de las secciones de la web, no la web misma: si cambia el diseño de una sección, hay que cambiarla también ahí.
+El aspecto del panel está en `vista/`: `Inicio.tsx` (portada), `Hoja.tsx` (las ventanas de cambiar), `guardar.ts` (guardar y deshacer), `entrada.ts` (la pantalla de entrar en español; Sanity solo la tiene en inglés), `Barra.tsx` (esconde la barra de Sanity), `ConVista.tsx` (vista en el modo avanzado), `Secciones.tsx`, `vista.css` y `tema.ts`. Es una copia de las secciones de la web, no la web misma: si cambia el diseño de una sección, hay que cambiarla también ahí.
 
 Al compilar, `scripts/cms.mjs` lee lo publicado y escribe `src/data/contenido.json`. Si Sanity no responde o algo está mal rellenado, la web se queda con lo último bueno.
 
 ## Puesta en marcha (una vez)
-Hechos todos el 26 y 27/12/2026. Proyecto «Garra» (`tzaw1yph`), en la cuenta de Suli; panel en https://garra-bellvei.sanity.studio. La escuela está invitada: falta que acepte. **Si se cambia algo de `studio/`,** `npm run web` deja el panel nuevo en `public/panel/`; se sube al repo y sale con la web.
+Hechos todos el 26 y 27/12/2026. Proyecto «Garra» (`tzaw1yph`), en la cuenta de Suli; el panel se sirve desde la propia web. La escuela está invitada: falta que acepte. **Si se cambia algo de `studio/`,** `npm run web` deja el panel nuevo en `public/panel/`; se sube al repo y sale con la web.
 
 1. **Entrar:** en `studio/`, `npm install` y `node sanity.mjs login` (con la cuenta de Suli, GitHub).
 2. **Crear el proyecto** y copiar su ID en `proyecto.json`. Tiene que ser público porque la web lo lee sin clave; no hay nada privado dentro.

@@ -9,12 +9,13 @@ import { Inicio } from './vista/Inicio'
 import { ConVista } from './vista/ConVista'
 import { Barra } from './vista/Barra'
 import { tema } from './vista/tema'
+import './vista/entrada'
 import escudo from '../public/img/escudo-m.webp'
 
 const FIJOS = new Set<string>(UNICOS)
 const ACCIONES = new Set(['publish', 'discardChanges', 'restore'])
 // Cómo se entra, en español y con lo de la escuela delante
-const ENTRAR: Record<string, string> = { google: 'Entrar con Google', sanity: 'Entrar con correo y contraseña', github: 'Suli (GitHub)' }
+const ENTRAR: Record<string, string> = { google: 'Entrar con Google', sanity: 'Con correo y contraseña', github: 'Soy Suli' }
 
 export default defineConfig({
   name: 'garra',
