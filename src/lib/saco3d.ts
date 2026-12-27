@@ -130,6 +130,7 @@ export function creaSaco(lienzo: HTMLCanvasElement, caja: HTMLElement, zona: HTM
   };
   const empuja = (dx: number, dy: number) => { vc.x += dx / ppm * 3.2; vc.z -= dy / ppm * 1.2; vc.clampLength(0, 2.6); vg += dx / ppm * 2.4; anda(); };
   const estado = { hundido: 0, angulo: 0, toca: (x: number, y: number) => !!toca(x, y), pega, empuja, saluda: () => { vc.x += .34; vg += .5; anda(); },
-    centro: () => { const b = caja.getBoundingClientRect(); return [b.left + b.width * (.35 + .3 * Math.random()), b.top + b.height * (.3 + .35 * Math.random())] as const; } };
+    // Un punto del saco donde esté ahora, para golpear sin ratón: si se está moviendo, hay que ir a buscarlo
+    centro: () => { cuerpo.updateMatrixWorld(true); const z = lienzo.getBoundingClientRect(), p = new T.Vector3(R * (.6 * Math.random() - .3), H * (.2 - .35 * Math.random()), 0).applyMatrix4(cuerpo.matrixWorld).project(cam); return [z.left + (p.x + 1) / 2 * z.width, z.top + (1 - p.y) / 2 * z.height] as const; } };
   return estado;
 }
