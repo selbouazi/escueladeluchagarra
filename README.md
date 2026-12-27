@@ -16,7 +16,8 @@ npm run build
 | Textos fijos (botones pequeños, formulario, páginas legales) | `src/components/` |
 | Colores y letra | `src/styles/global.css` |
 | El panel ya compilado, el que se abre en `/panel/` | `public/panel/`. No se toca a mano: `npm run web` en `studio/` |
-| Dominio | `DOMINIO`, en `astro.config.mjs`, y permitirlo en Sanity (paso 5 de `studio/LEEME.md`) |
+| Manual de uso para la escuela, en `/manual/` y en PDF | `src/pages/manual.astro`. `npm run manual` hace las fotos y el PDF; ver `studio/LEEME.md` |
+| Dominio | `DOMINIO`, en `astro.config.mjs`, permitirlo en Sanity y rehacer el manual (paso 5 de `studio/LEEME.md`) |
 | Escudo y fotos (originales en `originales/`, que no está en el repo) | `npm run imagenes` recorta y prepara escudo, fotos, serigrafía del saco e iconos |
 | Saco 3D | `src/lib/saco3d.ts` (three.js). Al cambiarlo, `node scripts/saco-fijo.mjs` rehace la imagen fija y `node scripts/saco-ver.mjs` lo golpea y guarda capturas |
 | Muñeco de las disciplinas | `blender -b -P blender/muneco.py -- todas 900 96` y `npm run imagenes` |
@@ -27,7 +28,7 @@ La web va en Cloudflare (`wrangler.jsonc`), en la cuenta de Suli: https://escuel
 
 Cada cambio en `main` se publica solo: Cloudflare compila con `npm run build` y sube con `npx wrangler deploy`. Al guardar en el panel pasa lo mismo, con un aviso (webhook) de Sanity a Cloudflare; ver el paso 7 de `studio/LEEME.md`.
 
-Con `"publicado": false` Google no la indexa, el pie dice que es una propuesta y existe `/propuesta/` (para la escuela: qué hace, cómo se lleva y qué falta). Con `true`, la compilación se para si falta el dominio, el WhatsApp, el horario de clases confirmado o los datos legales; `npm run pruebas:publicada` ensaya ese día en una copia.
+Con `"publicado": false` Google no la indexa, el pie dice que es una propuesta y existe `/propuesta/` (para la escuela: qué hace, cómo se lleva y qué falta). Con `true`, la compilación se para si falta el dominio, el WhatsApp, el horario de clases confirmado, los datos legales o rehacer el manual con la dirección nueva; `npm run pruebas:publicada` ensaya ese día en una copia.
 
 La seguridad y lo que guarda el navegador están en `public/_headers`. Si un día se añade algo de otra web (un vídeo, un mapa distinto), hay que darle permiso ahí, en `Content-Security-Policy`, o no se verá.
 Para enseñarla antes: `$env:SITIO='https://la-direccion'; npm run build` (así sale la imagen al pasar el enlace por WhatsApp).

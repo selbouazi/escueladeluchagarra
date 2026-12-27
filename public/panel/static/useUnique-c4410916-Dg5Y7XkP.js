@@ -1,1 +1,0 @@
-import{r}from"./rolldown-runtime-BLXQ4ufn.js";import{Hx as t,V as n}from"./sanity-CC4mm_Vi.js";var e=r(t(),1),i=r(n(),1);function a(r){let[t,n]=e.useState(r);return(0,i.default)(t,r)?t:(n(r),r)}export{a as t};

@@ -38,7 +38,7 @@ export function Inicio() {
           <span className="p-tira" aria-hidden="true">{DIAS.map(([i, t]) => <span key={i}><b>{t.slice(0, 3)}</b>{d && clasesDe(d, i).map((q) => <i key={q.clave}><strong>{hora(q.de)}</strong> {q.que.nombre?.es}</i>)}</span>)}</span></button></li>
         {COSAS.map(([que, t, dato]) => <li key={que}><button type="button" disabled={!d} onClick={() => pon({ que })}>{ICONO[que]}<b>{t}</b><span className="p-dato">{d && dato(d)}</span></button></li>)}
       </ul>
-      <footer className="p-pie">{proyecto.webUrl && <a href={proyecto.webUrl} target="_blank" rel="noopener">Ver mi web</a>}{jefe && <p>Solo lo ves tú, la escuela no: <IntentLink intent="edit" params={{ id: 'textos', type: 'textos' }}>textos, fotos y disciplinas</IntentLink></p>}</footer>
+      <footer className="p-pie">{proyecto.webUrl && <><a href={proyecto.webUrl} target="_blank" rel="noopener">Ver mi web</a><a href={`${proyecto.webUrl}manual/`} target="_blank" rel="noopener">Ver el manual</a></>}{jefe && <p>Solo lo ves tú, la escuela no: <IntentLink intent="edit" params={{ id: 'textos', type: 'textos' }}>textos, fotos y disciplinas</IntentLink></p>}</footer>
     </>}
     {error && <p className="p-error" role="alert">No hay internet o has salido de tu cuenta. Vuelve a cargar la página.</p>}
     {d && pide && <Hoja d={d} pide={pide} cierra={() => setPide(null)} hecho={hecho} />}

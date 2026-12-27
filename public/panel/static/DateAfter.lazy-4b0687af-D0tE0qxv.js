@@ -1,0 +1,1 @@
+import{Vx as e,bb as n}from"./sanity-CQosL-ZF.js";import{t}from"./CommonDateDirection-d9293e62-BTqeeWMn.js";var r=e(),i=n();function a(e){let n=r.c(2),a;return n[0]===e?a=n[1]:(a=i.jsx(t,{...e,direction:`after`,isDateTime:!1}),n[0]=e,n[1]=a),a}export{a as default};

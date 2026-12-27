@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Esto no está en el panel. publicado: false = propuesta (Google no la indexa, el pie lo dice y existe /propuesta/). Ponlo en true cuando la escuela la compre. propuesta: quién hace la web; con las dos cosas, salen al final de /propuesta/.",
+  "_ayuda": "Esto no está en el panel. publicado: false = propuesta (Google no la indexa, el pie lo dice y existe /propuesta/). Ponlo en true cuando la escuela la compre. propuesta: quién hace la web; con las dos cosas, salen al final de /propuesta/ y del manual.",
   "publicado": false,
   "propuesta": {
     "nombre": "",

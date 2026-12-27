@@ -1,0 +1,155 @@
+---
+// El manual del panel, para la escuela. Solo en castellano, como el panel, y fuera de Google. De aquí sale también el PDF (npm run manual): cada <section> es una hoja de A5.
+import '../styles/global.css';
+import { fotos as F, negocio as n } from '../lib/web';
+import { TRAZO } from '../lib/iconos.mjs';
+import { qr } from '../lib/qr.mjs';
+import M from '../data/manual.json';
+type Icono = keyof typeof TRAZO; type Foto = keyof typeof M.fotos;
+type Parte = { fotos?: Foto[]; pie?: string; h?: string; desde?: number; pasos: string[] };
+/** forma: «una», la foto y al lado los pasos; «dos», dos fotos y los pasos; «columnas», cada foto con los suyos debajo. */
+type Hoja = { id: string; icono: Icono; t: string; dice: string; boton?: string; forma: 'una' | 'dos' | 'columnas'; partes: Parte[]; notas?: string[] };
+
+const E = F.escudo, panel = new URL('/panel/', Astro.site!).href, corta = panel.replace(/^https?:\/\/(www\.)?|\/$/g, ''), Q = qr(panel), quien = n.propuesta;
+const COMPARTIR = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9H5v12h14V9h-3M12 15V2M7.500 6.500 12 2l4.500 4.500"/></svg>', PUNTOS = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/></svg>';
+const ALT: Record<Foto, string> = {
+  entrar: 'La pantalla de entrar, con el escudo y el botón «Entrar con Google».', toca: 'La portada del panel, con el botón «Horario de apertura» señalado.', cambia: 'La ventana del horario, con la hora de abrir cambiada y el botón «Guardar» en rojo.', guarda: 'La portada otra vez, con un cartel verde que dice «Guardado. En un minuto sale en la web» y el botón «Deshacer».',
+  clases: 'La pantalla «Horario de clases»: arriba los días, debajo las clases del lunes y al final «Añadir clase».', 'clase-cambia': 'La ventana «Cambiar la clase», con el día, la hora, lo que dura, «Quitar esta clase» y «Guardar».', 'clase-que': 'La ventana «Añadir clase», con un dibujo por disciplina y «Muay thai» elegida.', 'clase-cuando': 'La misma ventana más abajo: lunes y miércoles marcados, a las 10:00, una hora.',
+  apertura: 'La ventana «¿A qué hora abrís?», con el lunes abierto de 9:00 a 22:00.', cierres: 'La ventana «¿Qué días cerráis?», con el primer día, el último y «Está cerrado».', aviso: 'La ventana «Poner un aviso», con la frase «En agosto abrimos solo por la tarde» y el último día.', 'aviso-web': 'La web de la escuela en el móvil, con el aviso en una franja blanca arriba del todo.',
+  telefono: 'La ventana «Teléfono y WhatsApp», con las dos casillas y «Es el mismo» debajo.', redes: 'La ventana «Redes sociales», con una casilla para cada red.', sitio: 'La ventana «¿Dónde estáis?», con la dirección y un mapa.', crono: 'El cronómetro de la web, con el reloj en 3:00 y el botón «Empezar».',
+};
+const HOJAS: Hoja[] = [
+  { id: 'entrar', icono: 'entrar', t: 'Entrar en el panel', dice: 'Desde el móvil o desde el ordenador: es lo mismo.', forma: 'una', partes: [{ fotos: ['entrar'], pasos: [`Abre <a href="${panel}">${corta.replace(/([./])/g, '$1<wbr>')}</a>. <span class="papel">O apunta con la cámara al código de la portada.</span>`, 'Toca **Entrar con Google**.', 'Elige la cuenta de la escuela. La próxima vez entra solo.'] }],
+    notas: ['**La primera vez, antes de nada,** abre el correo de Sanity que ha llegado a la cuenta de la escuela. Está en inglés. Acepta la invitación y cierra esa página.', '**¿Pone que esa cuenta no puede entrar?** Has entrado con otro correo. Toca **Entrar con otra** y elige el de la escuela.'] },
+  { id: 'movil', icono: 'telefono', t: 'Tenerlo en el móvil', dice: 'Con su icono, como una aplicación más.', forma: 'columnas', partes: [
+    { h: 'En un iPhone', pasos: ['Abre el panel con **Safari**.', `Toca ${COMPARTIR} **Compartir**. Si no lo ves, está en el menú de al lado de la dirección.`, 'Baja y toca **Añadir a pantalla de inicio**.', 'Si sale **Abrir como app web**, apágalo. Toca **Añadir**.'] },
+    { h: 'En un Android', pasos: ['Abre el panel con **Chrome**.', `Toca los tres puntos ${PUNTOS} de arriba a la derecha.`, 'Toca **Añadir a pantalla de inicio**. En algunos móviles pone **Instalar**.', 'Di que sí.'] }], notas: ['<img src="/img/icono-192.png" alt="" width="192" height="192" loading="lazy" /> Ya tienes el escudo entre tus aplicaciones. Tócalo y se abre el panel.'] },
+  { id: 'igual', icono: 'igual', t: 'Siempre es igual', dice: 'Cambies lo que cambies: tocas, cambias y guardas.', forma: 'columnas', partes: [
+    { fotos: ['toca'], pasos: ['Toca lo que quieres cambiar.'] }, { fotos: ['cambia'], desde: 2, pasos: ['Cámbialo.', 'Toca **Guardar**. Está gris hasta que cambias algo.'] }, { fotos: ['guarda'], desde: 4, pasos: ['En un minuto sale en la web. ¿Te has equivocado? Toca **Deshacer**.'] }],
+    notas: ['**Toca sin miedo.** Si sales sin guardar, la web se queda como estaba.'] },
+  { id: 'clases', icono: 'clases', t: 'Horario de clases', dice: 'Las clases de cada día.', boton: 'Añadir, cambiar o quitar una clase', forma: 'columnas', partes: [
+    { fotos: ['clases'], pasos: ['Toca el día.', 'Para cambiar una clase o quitarla, tócala.', 'Para poner otra, toca **Añadir clase**.'] }, { fotos: ['clase-cambia'], desde: 4, pasos: ['Cambia la hora, el día o lo que haga falta.', 'Toca **Guardar**.', '¿Ya no se hace? Toca **Quitar esta clase** y luego **Sí, quitarla**.'] }],
+    notas: ['**¿Sale arriba «Quitar la frase»?** Tócalo cuando el horario esté bien. Hasta entonces, la web avisa de que puede cambiar.'] },
+  { id: 'nueva', icono: 'clases', t: 'Añadir una clase', dice: 'Se abre al tocar «Añadir clase» en el horario.', forma: 'dos', partes: [{ fotos: ['clase-que', 'clase-cuando'], pasos: ['Elige qué clase es.', 'Marca los días. Si se repite, márcalos todos.', 'Pon a qué hora empieza.', 'Di cuánto dura.', 'Toca **Guardar**.'] }], notas: ['**¿No está la que buscas?** Pídesela a quien os lleva la web.'] },
+  { id: 'apertura', icono: 'apertura', t: 'Horario de apertura', dice: 'A qué hora abrís y cerráis cada día.', boton: 'A qué hora abrís cada día', forma: 'una', partes: [{ fotos: ['apertura'], pasos: ['Si un día no abrís, toca el interruptor. Verde es abierto; gris, cerrado.', 'Toca la hora y elige otra.', '¿Cerráis para comer? Toca **Cierra a mediodía** y salen dos horas más.', '¿Toda la semana igual? Pon bien el lunes y toca **Poner lo mismo de martes a viernes**.', 'Toca **Guardar**.'] }],
+    notas: ['La web dice sola si en ese momento estáis abiertos o cerrados.'] },
+  { id: 'cierres', icono: 'cierres', t: 'Días que cerráis', dice: 'Festivos, vacaciones o un día con otro horario.', boton: 'Festivos y vacaciones', forma: 'una', partes: [{ fotos: ['cierres'], pasos: ['Toca **Primer día** y elígelo en el calendario.', 'Si son varios, pon también el **Último día**.', 'Di qué pasa esos días.', 'Toca **Guardar**.'] }],
+    notas: ['Cuando llega el día, la web lo dice sola.', '**Para borrar uno,** búscalo más abajo, en **Ya apuntados**. Toca **Quitar** y luego **Guardar**.'] },
+  { id: 'aviso', icono: 'aviso', t: 'Aviso en la web', dice: 'Una frase arriba del todo, lo primero que se lee.', boton: 'Una frase arriba del todo', forma: 'dos', partes: [{ fotos: ['aviso', 'aviso-web'], pie: 'Así sale en la web.', pasos: ['Escribe el aviso. Mejor una frase corta.', 'Di hasta qué día sale. Luego se quita solo.', 'Toca **Poner el aviso**.'] }],
+    notas: ['**Para quitarlo antes,** entra otra vez y toca **Quitar el aviso**.', '**Si lo quieres también en catalán,** toca **Escribirlo también en catalán**.'] },
+  { id: 'telefono', icono: 'telefono', t: 'Teléfono y WhatsApp', dice: 'Cambia en toda la web a la vez.', boton: 'Dónde os llaman y os escriben', forma: 'una', partes: [{ fotos: ['telefono'], pasos: ['Escribe el teléfono.', 'Escribe el WhatsApp.', 'Si es el mismo número, toca **Es el mismo** y se pone solo.', 'Toca **Guardar**.'] }],
+    notas: ['**Al WhatsApp os escribe quien quiere probar una clase.** Mientras esté vacío, no os llega nada.', 'El correo solo sale en la web si lo pones.'] },
+  { id: 'redes', icono: 'redes', t: 'Redes sociales', dice: 'En la web salen los botones de las que pongas.', boton: 'Instagram, Facebook y las demás', forma: 'una', partes: [{ fotos: ['redes'], pasos: ['Escribe vuestro usuario o pega el enlace.', 'Toca **Comprobar que es la vuestra**: se abre y lo ves.', 'Toca **Guardar**.'] }], notas: ['La que dejes vacía no sale.'] },
+  { id: 'sitio', icono: 'sitio', t: 'Ubicación', dice: 'La dirección, el mapa y el botón «Cómo llegar».', boton: 'La dirección y el mapa', forma: 'una', partes: [{ fotos: ['sitio'], pasos: ['Escribe la calle y el número.', 'Mira en el mapa que el punto esté en su sitio.', 'Toca **Guardar**.'] }], notas: ['**Si os mudáis,** avisad también a quien os lleva la web: hay textos que hablan del polígono.'] },
+];
+const DUDAS = [
+  ['El botón Guardar está gris', 'Todavía no has cambiado nada. En cuanto cambias algo, se pone rojo.'], ['He guardado y la web sigue igual', 'Espera un minuto, cierra la web y ábrela otra vez.'],
+  ['Me he equivocado', 'Toca **Deshacer** nada más guardar. Si ya no sale, entra otra vez y ponlo como estaba.'], ['Pone que no se ha guardado', 'Mira si tienes internet y vuelve a tocar **Guardar**. Lo que has escrito sigue ahí.'],
+  ['No me deja entrar', 'Mira con qué correo has entrado. Tiene que ser el de la escuela.'], ['Quiero cambiar una foto, un texto o poner una disciplina nueva', `Eso no está en el panel. Pídeselo a ${quien?.nombre && quien?.telefono ? `${quien.nombre}, que os lleva la web: ${quien.telefono}` : 'quien os lleva la web'}.`],
+];
+// Lo que no es del panel: qué llega cuando alguien pide clase y el cronómetro. En el papel van detrás de los siete botones.
+const MENSAJE = ['Hola, quiero pedir mi primera clase en Garra.', 'Me llamo Marta.', 'Quiero probar: Boxeo', 'Experiencia: Es mi primera vez', 'Me va bien: por la tarde'];
+const CRONO: Hoja = { id: 'crono', icono: 'crono', t: 'El cronómetro', dice: 'De asaltos, para los entrenos. Está en el menú de la web.', forma: 'una', partes: [{ fotos: ['crono'], pasos: ['Elige boxeo, muay thai, MMA o suave.', 'O pon tú los asaltos, lo que duran y el descanso.', 'Toca **Empezar**. Da diez segundos para prepararse y suena la campana.'] }], notas: ['Ábrelo en un móvil o en una tableta, con el volumen alto. Se acuerda de lo último que pusiste.'] };
+const siete = HOJAS.filter((h) => h.boton), orden = [...HOJAS.map((h) => h.id), 'mensajes', 'crono', 'dudas'], hoja = (id: string) => orden.indexOf(id) + 3; // la 1 es la portada y la 2, el índice
+const mas: [string, string][] = [['entrar', 'Entrar en el panel'], ['movil', 'Tenerlo en el móvil'], ['igual', 'Siempre es igual'], ['mensajes', 'Cuando alguien quiere probar'], ['crono', 'El cronómetro'], ['dudas', 'Si algo no sale']];
+const neg = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'), pc = (x: number) => `${Math.round(x * 1000) / 10}%`;
+---
+<!doctype html>
+<html lang="es" style="--barra:0rem">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" /><meta name="format-detection" content="telephone=no" /><meta name="robots" content="noindex" />
+  <title>Cómo se usa el panel | {n.nombre}</title><meta name="description" content="Paso a paso y con fotos: cambiar el horario, poner un aviso o apuntar los días que cerráis." />
+  <link rel="preload" href="/fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin /><link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><meta name="theme-color" content="#161313" />
+  <meta property="og:type" content="article" /><meta property="og:title" content="Cómo se usa el panel" /><meta property="og:description" content="Paso a paso y con fotos: cambiar el horario, poner un aviso o apuntar los días que cerráis." /><meta property="og:image" content={new URL('/img/compartir-es.jpg', Astro.site!).href} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:locale" content="es_ES" /><meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+  <a href="#contenido" class="salta">Saltar al contenido</a>
+  <header class="cima negro"><div class="marco"><a class="cima__in" href="#indice"><img src={E.peq} alt="" width="260" height={Math.round((260 * E.h) / E.w)} />Índice</a><a class="boton" href="/panel/">Abrir el panel</a></div></header>
+  <main id="contenido" tabindex="-1">
+    <section class="portada negro">
+      <div class="portada__t">
+        <img class="portada__e" src={E.src} alt={`Escudo de la ${n.nombre}`} width={E.w} height={E.h} />
+        <h1 class="titulo">Cómo se usa el panel</h1>
+        <p class="entrada">Desde el panel cambias lo que sale en la web de la escuela. Aquí tienes cómo se hace cada cosa, paso a paso.</p>
+        <p class="botones"><a class="boton boton--hueco" href="/manual-garra.pdf">Manual en PDF</a></p>
+        <div class="qr"><svg viewBox={`-3 -3 ${Q.lado + 6} ${Q.lado + 6}`} role="img" aria-label="Código para abrir el panel en el móvil"><path fill="#fff" d={`M-3-3h${Q.lado + 6}v${Q.lado + 6}h-${Q.lado + 6}z`} /><path fill="#161313" shape-rendering="crispEdges" d={Q.d} /></svg><p><b>Apunta aquí con la cámara del móvil</b> y se abre el panel. <span>{corta}</span></p></div>
+      </div>
+      <nav class="indice" id="indice" aria-labelledby="ind-t" tabindex="-1"><h2 id="ind-t" class="titulo">¿Qué quieres hacer?</h2>
+        <ul class="cosas">{siete.map((h) => <li class={h.id === 'clases' ? 'ancha' : undefined}><a href={`#${h.id}`} data-hoja={hoja(h.id)}><svg viewBox="0 0 48 48" aria-hidden="true"><path d={TRAZO[h.icono]} /></svg><b>{h.t}</b><span>{h.boton}</span></a></li>)}</ul>
+        <ul class="mas">{mas.map(([id, t]) => <li><a href={`#${id}`} data-hoja={hoja(id)}>{t}</a></li>)}</ul></nav>
+    </section>
+    {[...HOJAS, null, CRONO].map((h) => h ? <section class={`tarea ${h.forma}`} id={h.id} aria-labelledby={`${h.id}-t`} data-hoja={hoja(h.id)}>
+      <header class="cabeza negro"><div><svg viewBox="0 0 48 48" aria-hidden="true"><path d={TRAZO[h.icono]} /></svg><h2 class="titulo" id={`${h.id}-t`}>{h.t}</h2><p>{h.dice}</p></div></header>
+      <div class="cuerpo"><div class="partes" style={`--n:${h.partes.length}`}>{h.partes.map((p) => <div class="parte">
+        {p.h && <h3>{p.h}</h3>}
+        {p.fotos && <div class="fotos">{p.fotos.map((f, i) => { const { w, h: alto, marcas } = M.fotos[f]; return <figure><div class="foto"><img src={`/img/manual/${f}.webp`} alt={ALT[f]} width={w / 2} height={alto / 2} loading="lazy" decoding="async" />
+          {marcas.map((m) => <span class="aro" style={`left:${pc(m.x)};top:${pc(m.y)};width:${pc(m.w)};height:${pc(m.h)}`} />)}{marcas.map((m) => 'cx' in m && <span class="num" aria-hidden="true" style={`left:${pc(m.cx!)};top:${pc(m.cy!)}`}>{m.n}</span>)}</div>{p.pie && i === 1 && <figcaption>{p.pie}</figcaption>}</figure>; })}</div>}
+        <ol class="pasos" start={p.desde}>{p.pasos.map((t, i) => <li><span class="num" aria-hidden="true">{(p.desde ?? 1) + i}</span><p set:html={neg(t)} /></li>)}</ol></div>)}</div>
+        {h.notas && <div class="notas">{h.notas.map((t) => <p set:html={neg(t)} />)}</div>}</div>
+    </section> : <section class="tarea una" id="mensajes" aria-labelledby="mensajes-t" data-hoja={hoja('mensajes')}>
+      <header class="cabeza negro"><div><svg viewBox="0 0 48 48" aria-hidden="true"><path d={TRAZO.mensajes} /></svg><h2 class="titulo" id="mensajes-t">Cuando alguien quiere probar</h2><p>Pide su primera clase en la web y os llega por WhatsApp.</p></div></header>
+      <div class="cuerpo"><div class="partes"><div class="parte"><figure class="carta"><figcaption>Os llega un mensaje como este:</figcaption><blockquote>{MENSAJE.map((l) => <p>{l}</p>)}</blockquote></figure>
+        <ol class="pasos"><li><span class="num" aria-hidden="true">1</span><p>Contesta desde WhatsApp, como a cualquiera.</p></li><li><span class="num" aria-hidden="true">2</span><p>Quedad el día y la hora. El horario que le va bien ya lo pone.</p></li></ol></div></div>
+        <div class="notas"><p>Si es para un hijo o una hija, el mensaje dice también la edad.</p><p>La web no guarda nada. El mensaje solo está en vuestro WhatsApp.</p><p><strong>¿No llega ninguno?</strong> Mira que esté puesto el WhatsApp, en <a href="#telefono">Teléfono y WhatsApp</a>.</p></div></div>
+    </section>)}
+    <section class="tarea" id="dudas" aria-labelledby="dudas-t" data-hoja={hoja('dudas')}>
+      <header class="cabeza negro"><div><svg viewBox="0 0 48 48" aria-hidden="true"><path d={TRAZO.dudas} /></svg><h2 class="titulo" id="dudas-t">Si algo no sale</h2><p>Casi siempre es una de estas cosas.</p></div></header>
+      <div class="cuerpo"><dl class="dudas">{DUDAS.map(([p, r]) => <div><dt>{p}</dt><dd set:html={neg(r)} /></div>)}</dl></div>
+    </section>
+  </main>
+  <footer class="fin negro"><div class="marco"><a class="boton" href="/panel/">Abrir el panel</a><a href="/">Ver la web</a><a href="/manual-garra.pdf">Manual en PDF</a><a href="#indice">Volver al índice</a></div></footer>
+</body>
+</html>
+<style>
+  :root { --cab: 4.25rem; --lado: max(var(--margen), (100vw - 100rem) / 2); --movil: 17.5rem; }
+  strong { font-weight: 700; } svg { fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+  .cima { position: sticky; top: 0; z-index: 20; background: var(--fondo); color: var(--texto); border-bottom: 1px solid var(--paso); } .cima .marco { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: var(--cab); } .cima__in { display: flex; align-items: center; gap: .75rem; min-height: 3rem; font-weight: 700; font-size: 1.125rem; text-decoration: none; } .cima__in:hover { text-decoration: underline; } .cima__in img { width: 2.9rem; height: auto; } .cima .boton { white-space: nowrap; min-height: 3rem; padding-inline: 1.5rem; font-size: 1.25rem; }
+  .num { position: relative; isolation: isolate; flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; color: #fff; font: 900 1.5rem/1 var(--f-t); font-stretch: 72%; } .num::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--rojo); transform: skewX(-12deg); }
+
+  .portada { display: grid; background: var(--fondo); color: var(--texto); padding: 2rem var(--lado) 4rem; gap: 2.5rem; } .portada__t { display: grid; gap: 1.25rem; align-content: start; } .portada__e { display: none; } .portada .botones { display: none; } .portada h1 { font-size: clamp(3.4rem, 1.6rem + 7.5vw, 8.5rem); line-height: .92; } .portada .entrada { color: var(--suave); }
+  .qr { display: none; } .indice { scroll-margin-top: calc(var(--cab) + 1rem); outline: 0; } .indice h2 { font-size: clamp(2rem, 1.4rem + 1.8vw, 3rem); margin-bottom: 1rem; }
+  .cosas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; } .cosas a { position: relative; display: grid; gap: .6rem; align-content: start; height: 100%; min-height: 10.5rem; padding: 1rem; background: var(--papel); color: var(--tinta); text-decoration: none; transition: background-color .15s; } .cosas svg { width: 2.5rem; height: 2.5rem; color: var(--rojo); } .cosas b { font: 900 clamp(1.55rem, 1.2rem + 1.6vw, 2.1rem)/.95 var(--f-t); font-stretch: 62%; text-transform: uppercase; word-spacing: .12em; text-wrap: balance; } .cosas span { line-height: 1.3; color: #5a5353; }
+  .cosas a::after { content: '?'; position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 3.5rem; height: 2.5rem; padding-left: .7rem; background: var(--rojo); color: #fff; font: 900 1.5rem/1 var(--f-t); font-stretch: 75%; clip-path: polygon(34% 0, 100% 0, 100% 100%, 0 100%); transition: background-color .15s; } .cosas a:hover { background: #fff; } .cosas a:hover::after { background: var(--rojo-2); }
+  .ancha { grid-column: 1 / -1; } .cosas .ancha a { min-height: 0; background: var(--rojo); color: #fff; } .cosas .ancha :is(svg, span) { color: #fff; } .cosas .ancha b { font-size: clamp(2rem, 1.6rem + 2.2vw, 3rem); } .cosas .ancha a::after { background: var(--tinta); } .cosas .ancha a:hover { background: var(--rojo-2); }
+  .mas { display: grid; margin-top: 1.25rem; } .mas a { display: flex; align-items: center; min-height: 3.25rem; border-top: 1px solid #4a4242; font-weight: 700; font-size: 1.125rem; text-decoration: none; } .mas li:last-child a { border-bottom: 1px solid #4a4242; } .mas a:hover { text-decoration: underline; }
+
+  .tarea { display: grid; background: var(--papel); scroll-margin-top: var(--cab); } .tarea:nth-of-type(odd) { background: var(--papel-2); } .cabeza { background: var(--fondo); color: var(--texto); padding: 1.75rem var(--margen); } .cabeza > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem 1.1rem; align-items: center; } .cabeza svg { width: 3.25rem; height: 3.25rem; padding: .55rem; background: var(--rojo); color: #fff; } .cabeza h2 { font-size: clamp(2.2rem, 1.5rem + 3vw, 4.25rem); line-height: .95; } .cabeza p { grid-column: 1 / -1; font-size: 1.125rem; line-height: 1.4; color: var(--suave); }
+  .cuerpo { display: grid; gap: 2rem; align-content: start; padding: 2.25rem var(--margen) 3.5rem; } .partes { display: grid; gap: 3rem; } .parte { display: grid; gap: 1.75rem; } .parte h3 { font: 900 1.9rem/1 var(--f-t); font-stretch: 66%; text-transform: uppercase; }
+  .fotos { display: flex; flex-wrap: wrap; gap: 2rem; justify-content: center; align-items: start; } figure { margin: 0; } .foto { position: relative; container-type: inline-size; width: min(var(--movil), 72vw); margin: .5rem; border-radius: 1.6rem; box-shadow: 0 0 0 .5rem var(--tinta); } .foto img { width: 100%; height: auto; border-radius: inherit; background: var(--tinta); } .fotos figcaption { margin-top: 1.1rem; text-align: center; font-weight: 700; }
+  .aro { position: absolute; border: .8cqw solid #fff; outline: .9cqw solid var(--rojo); } .foto .num { position: absolute; width: 11.300cqw; height: 11.300cqw; font-size: 7.600cqw; translate: -50% -50%; } .foto .num::before { outline: .8cqw solid #fff; }
+  .pasos { display: grid; gap: 1.1rem; align-content: start; max-width: 36rem; } .pasos li { display: flex; gap: 1rem; align-items: start; font-size: 1.25rem; line-height: 1.4; } .pasos p { padding-top: .32rem; min-width: 0; } .pasos p :global(a) { font-weight: 700; overflow-wrap: anywhere; } .pasos p :global(.ic) { display: inline-block; width: 1.5em; height: 1.5em; margin: -.4em 0 -.35em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .pasos p :global(.papel) { display: none; }
+  .notas { display: grid; gap: .85rem; max-width: 44rem; padding-top: 1.5rem; border-top: 2px solid var(--tinta); line-height: 1.5; } .notas a { font-weight: 700; } .notas p:has(:global(img)) { display: flex; align-items: center; gap: 1.25rem; font-size: 1.125rem; } .notas p :global(img) { flex: none; width: 5rem; height: auto; border-radius: 1.1rem; }
+  .carta { display: grid; gap: .75rem; align-content: start; max-width: 26rem; } .carta figcaption { font-weight: 700; } blockquote { position: relative; margin: 0 0 1.5rem; padding: 1.25rem 1.5rem 1.35rem; background: var(--tinta); color: var(--papel); font-size: 1.1875rem; line-height: 1.5; } blockquote::after { content: ''; position: absolute; left: 0; top: 100%; width: 2.75rem; height: 1.5rem; background: inherit; clip-path: polygon(0 0, 100% 0, 0 100%); }
+  .dudas { display: grid; gap: 1.75rem 3rem; } .dudas dt { font: 800 1.375rem/1.2 var(--f); text-wrap: balance; } .dudas dd { margin-top: .35rem; font-size: 1.125rem; line-height: 1.5; max-width: 34rem; }
+  .fin { background: var(--fondo); color: var(--texto); padding-block: 3rem; } .fin .marco { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2.25rem; } .fin a:not(.boton) { display: inline-flex; align-items: center; min-height: 3rem; font-weight: 700; }
+
+  @media (min-width: 48rem) { .una .parte { grid-template-columns: auto minmax(0, 1fr); gap: 3rem; } .columnas .partes { display: flex; flex-wrap: wrap; gap: 3rem 2.5rem; } .columnas .parte { flex: 1 1 var(--movil); max-width: 24rem; align-content: start; } .columnas .fotos { justify-content: start; } .dudas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dos .parte { grid-template-columns: minmax(0, 1fr); } .dos .fotos { flex-wrap: nowrap; justify-content: start; } .dos .fotos figure { width: calc(var(--movil) + 1rem); min-width: 0; } .dos .foto { width: calc(100% - 1rem); } .carta { width: 24rem; } .mas { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; } .mas li:nth-last-child(2) a { border-bottom: 1px solid #4a4242; } }
+  @media (max-width: 23.99rem) { .cima .marco { gap: .5rem; } .cima .boton { padding-inline: .9rem; font-size: 1.1rem; } .cima__in { gap: .5rem; } .cima__in img { width: 2.4rem; } }
+  @media (min-width: 64rem) {
+    .columnas .partes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 1.75rem; } .columnas .fotos figure { flex: 1; min-width: 0; } .columnas .foto { width: min(var(--movil), 100% - 1rem); }
+    .portada { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; padding-block: 4rem 6rem; } .portada .botones { display: flex; } .portada__e { display: block; width: 9rem; height: auto; } .cosas { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cosas a { padding: 1.25rem; } .qr { display: flex; align-items: center; gap: 1.25rem; margin-top: 1rem; max-width: 30rem; } .qr svg { flex: none; width: 8.5rem; stroke: none; } .qr span { display: block; margin-top: .35rem; color: var(--suave); overflow-wrap: anywhere; }
+    .tarea { grid-template-columns: calc(var(--lado) + 22rem) minmax(0, 1fr); } .cabeza { padding: 4rem 2.5rem 4rem var(--lado); } .cabeza > div { position: sticky; top: calc(var(--cab) + 3rem); grid-template-columns: minmax(0, 1fr); gap: 1.1rem; } .cabeza svg { width: 4.5rem; height: 4.5rem; padding: .8rem; } .cabeza h2 { font-size: clamp(2.5rem, 1.1rem + 2.1vw, 3.6rem); } .cuerpo { padding: 4rem var(--margen) 5rem clamp(2rem, 4vw, 4.5rem); }
+  }
+  @media (min-width: 80rem) { .columnas .partes { grid-template-columns: repeat(var(--n), minmax(0, 24rem)); } }
+  @media (min-width: 90rem) { .dos .parte { grid-template-columns: auto minmax(0, 1fr); gap: 2.5rem; } }
+
+  /* En papel (y en el PDF): cuadernillo de A5, una sección por hoja */
+  @page { size: 148mm 210mm; margin: 0; }
+  @media print {
+    :root { --movil: 54mm; --margen: 11mm; --lado: 11mm; } :global(html) { font-size: 10.75pt; } :global(body) { background: #fff; font-size: 11pt; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .cima, .fin, .portada .botones, .cosas a::after { display: none; } main { background: #fff; }
+    .portada { display: block; padding: 0; } .portada__t, .indice, .tarea { position: relative; width: 148mm; height: 210mm; overflow: hidden; break-after: page; break-inside: avoid; } #dudas { break-after: auto; }
+    .portada__t { padding: 16mm 14mm; background: var(--tinta); align-content: start; gap: 7mm; } .portada__e { display: block; width: 50mm; height: auto; } .portada h1 { font-size: 60pt; line-height: .9; } .portada .entrada { font-size: 13pt; }
+    .qr { position: absolute; left: 14mm; right: 14mm; bottom: 14mm; display: flex; align-items: center; gap: 6mm; } .qr svg { flex: none; width: 38mm; stroke: none; } .qr p { font-size: 12pt; } .qr span { display: block; margin-top: 2mm; font-size: 10pt; color: var(--suave); }
+    .indice { padding: 12mm 11mm; background: var(--tinta); } .indice h2 { font-size: 27pt; margin-bottom: 5mm; } .cosas { gap: 2mm; } .cosas a { min-height: 28.5mm; padding: 4mm; gap: 1.5mm; } .cosas svg { width: 9mm; height: 9mm; } .cosas b { font-size: 18pt; } .cosas .ancha b { font-size: 25pt; } .cosas span { font-size: 10pt; }
+    .cosas a::after, .mas a::after { content: attr(data-hoja); display: grid; place-items: center; position: static; width: auto; } .cosas a::after { position: absolute; width: 15mm; height: 10mm; padding-left: 4mm; font-size: 15pt; } .mas { margin-top: 5mm; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 6mm; } .mas a { justify-content: space-between; min-height: 9.5mm; font-size: 11pt; }
+    .tarea, .tarea:nth-of-type(odd) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); background: #fff; } .tarea::after { content: attr(data-hoja); position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 21mm; height: 14mm; padding-left: 5mm; background: var(--rojo); color: #fff; font: 900 19pt/1 var(--f-t); font-stretch: 75%; clip-path: polygon(34% 0, 100% 0, 100% 100%, 0 100%); }
+    .cabeza { padding: 9mm 11mm 6mm; } .cabeza > div { gap: 2mm 5mm; } .cabeza svg { width: 13mm; height: 13mm; padding: 2.2mm; } .cabeza h2 { font-size: 30pt; } .cabeza p { font-size: 11.500pt; }
+    .cuerpo { padding: 7mm 11mm 8mm; gap: 5mm; } .partes, .parte { gap: 6mm; } .pasos { gap: 3.500mm; } .pasos li { gap: 3.500mm; font-size: 12pt; line-height: 1.35; } .pasos .num { width: 7.500mm; height: 7.500mm; font-size: 14pt; } .pasos p { padding-top: .8mm; }
+    .foto { margin: 1.500mm; border-radius: 5mm; box-shadow: 0 0 0 1.500mm var(--tinta); width: var(--movil); } .fotos { flex-wrap: nowrap; gap: 6mm; } .fotos figcaption { margin-top: 3mm; }
+    .una .parte { grid-template-columns: auto minmax(0, 1fr); gap: 8mm; } .dos { --movil: 49mm; } .dos .fotos { justify-content: start; } .dos .pasos { max-width: none; display: block; columns: 2; column-gap: 8mm; } .dos .pasos li { break-inside: avoid; margin-bottom: 2.5mm; }
+    .columnas .partes { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 7mm; } .columnas .parte { align-content: start; } .columnas .fotos figure { flex: 1; min-width: 0; } .columnas .foto { width: min(100% - 3mm, 45mm); } .pasos p :global(.papel) { display: inline; } #mensajes .parte { grid-template-columns: minmax(0, 1fr); } .carta { width: 92mm; max-width: none; }
+    .notas { padding-top: 4mm; gap: 2mm; font-size: 11pt; line-height: 1.4; max-width: none; border-top-width: .5mm; } .dudas { gap: 6mm; } .dudas dt { font-size: 14pt; } .dudas dd { font-size: 12pt; margin-top: 1mm; max-width: none; } blockquote { font-size: 12pt; }
+  }
+</style>

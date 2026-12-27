@@ -10,6 +10,7 @@
     "build": "node scripts/cms.mjs && astro build",
     "preview": "astro preview",
     "imagenes": "node scripts/escudo.mjs",
+    "manual": "node scripts/manual.mjs",
     "pruebas": "node scripts/pruebas.mjs",
     "pruebas:panel": "node scripts/pruebas-panel.mjs",
     "pruebas:publicada": "node scripts/pruebas-publicada.mjs",

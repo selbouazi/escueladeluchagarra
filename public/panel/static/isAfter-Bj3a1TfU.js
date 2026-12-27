@@ -1,0 +1,1 @@
+import{xf as e}from"./sanity-CQosL-ZF.js";function t(t,n){return+e(t)>+e(n)}export{t};

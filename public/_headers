@@ -11,6 +11,10 @@
 /panel/*
   ! Content-Security-Policy
 
+# El manual es para la escuela: no sale en Google
+/manual-garra.pdf
+  X-Robots-Tag: noindex
+
 # El nombre de estos archivos cambia cuando cambia lo de dentro
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable

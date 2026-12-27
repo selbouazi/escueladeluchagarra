@@ -1,1 +1,0 @@
-import{Ad as e,Tb as t}from"./sanity-CC4mm_Vi.js";function n(){let{renderingContext:n,getRenderingContext:r}=e();return t(n,r)}export{n as t};
