@@ -12,5 +12,5 @@ export const DIBUJO = {
 };
 /** El WhatsApp de ejemplo: es el que hace el formulario de la web con esos datos (lo comprueba npm run pruebas). */
 export const MENSAJE = ['Hola, quiero pedir mi primera clase en Garra.', 'Me llamo Marta.', 'Quiero probar: Boxeo', 'Experiencia: Es mi primera vez', 'Me va bien: por la tarde'];
-/** Una dirección sin https, que se puede partir por los puntos y las barras. */
-export const corta = (url: string) => url.replace(/^https?:\/\/(www\.)?|\/$/g, ''), partida = (s: string) => s.replace(/([./])/g, '$1<wbr>');
+/** Una dirección sin https. `partida`, para escribirla: solo se parte por los puntos y las barras, que por un guion no se sabe si es suyo. */
+export const corta = (url: string) => url.replace(/^https?:\/\/(www\.)?|\/$/g, ''), partida = (s: string) => s.split(/(?<=[./])/).map((t) => `<span class="entero">${t}</span>`).join('<wbr>');
