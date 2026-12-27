@@ -1,5 +1,6 @@
 import datos from '../data/contenido.json';
 import web from '../data/web.json';
+import { mapas } from './mapa.mjs';
 import { REDES, enlaceRed, telefonoInternacional } from './redes.mjs';
 export type Lang = 'es' | 'ca';
 export type Dos = { es?: string; ca?: string };
@@ -10,7 +11,7 @@ export const horas: [string, string][][] = DS.map((d) => { const h = C.apertura[
 export const diasEspeciales = (C.apertura.diasEspeciales ?? []) as { desde: string; hasta?: string; tipo: 'cerrado' | 'llama' | 'horario'; abre?: string; cierra?: string; motivo?: Dos }[];
 export const negocio = {
   publicado: web.publicado, propuesta: web.propuesta, nombre: K.nombre as string, otroNombre: K.otroNombre as string, telefono: K.telefono as string, telefonoInternacional: `+${internacional}`, whatsapp: telefonoInternacional(K.whatsapp) || '', email: (K.email ?? '') as string,
-  direccion: { calle: K.calle as string, codigoPostal: K.codigoPostal as string, localidad: K.localidad as string, provincia: K.provincia as string, pais: 'ES' }, coordenadas: { lat: K.lat as number, lng: K.lng as number }, googleMapsUrl: K.mapaUrl as string, googleDestino: K.comoLlegarUrl as string,
+  direccion: { calle: K.calle as string, codigoPostal: K.codigoPostal as string, localidad: K.localidad as string, provincia: K.provincia as string, pais: 'ES' }, punto: mapas(K).punto, mapa: (lang: Lang) => mapas(K, lang).mapa, googleMapsUrl: K.mapaUrl as string, googleDestino: mapas(K).comoLlegar,
   valoracion: K.valoracion as { media: number; numero: number; cinco: number },
   legal: K.legal?.titular && K.legal.nif && K.legal.domicilio ? { titular: K.legal.titular as string, nif: K.legal.nif as string, domicilio: K.legal.domicilio as string } : null,
 };
@@ -49,7 +50,7 @@ export function jsonLd(site: string, lang: Lang) {
     '@context': 'https://schema.org', '@type': 'ExerciseGym', '@id': `${site}#escuela`, name: n.nombre, ...(n.otroNombre && { alternateName: n.otroNombre }), url: site, telephone: n.telefonoInternacional, ...(n.email && { email: n.email }),
     description: texto(lang)(textos.portadaTexto), image: `${site}img/compartir-${lang}.jpg`, logo: `${site}img/logo.png`,
     address: { '@type': 'PostalAddress', streetAddress: d.calle, postalCode: d.codigoPostal, addressLocality: d.localidad, addressRegion: d.provincia, addressCountry: d.pais },
-    geo: { '@type': 'GeoCoordinates', latitude: n.coordenadas.lat, longitude: n.coordenadas.lng }, hasMap: n.googleMapsUrl, areaServed: ['Bellvei', 'El Vendrell', 'Calafell', "L'Arboç", 'Santa Oliva'],
+    ...(n.punto && { geo: { '@type': 'GeoCoordinates', latitude: n.punto.lat, longitude: n.punto.lng } }), hasMap: n.googleMapsUrl, areaServed: ['Bellvei', 'El Vendrell', 'Calafell', "L'Arboç", 'Santa Oliva'],
     openingHoursSpecification: horas.flatMap((tr, i) => tr.map(([opens, closes]) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: D[i], opens, closes }))),
     amenityFeature: { '@type': 'LocationFeatureSpecification', name: lang === 'es' ? 'Entrada accesible en silla de ruedas' : 'Entrada accessible amb cadira de rodes', value: true },
     sameAs: [n.googleMapsUrl, ...redes.map((r) => r.url)],

@@ -1,4 +1,5 @@
 import { buildLegacyTheme } from 'sanity'
+import './letra.css'
 const LETRA = "Archivo, system-ui, -apple-system, 'Segoe UI', sans-serif"
 /** Papel, tinta y el rojo solo para publicar y para los errores: como en la web. */
 export const tema = buildLegacyTheme({

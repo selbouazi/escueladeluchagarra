@@ -10,7 +10,8 @@ npm run build
 
 | Qué | Dónde |
 |---|---|
-| Todo lo que gestiona la escuela: contacto, redes, horarios, clases, disciplinas, textos, fotos y aviso | El panel (`studio/`, ver `studio/LEEME.md`). Sin panel conectado, `src/data/contenido.json` |
+| Lo que lleva la escuela: clases, horario, cierres, aviso, teléfono, redes y dirección | El panel, en `/panel/` (`studio/`, ver `studio/LEEME.md`). Sin panel conectado, `src/data/contenido.json` |
+| Textos, fotos, disciplinas, opiniones y datos legales | El mismo panel, abajo del todo. Solo lo ve quien entra con GitHub |
 | Si es propuesta o web publicada | `src/data/web.json` |
 | Textos fijos (botones pequeños, formulario, páginas legales) | `src/components/` |
 | Colores y letra | `src/styles/global.css` |

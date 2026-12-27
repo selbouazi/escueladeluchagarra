@@ -19,4 +19,5 @@ export const clave = () => crypto.randomUUID().replace(/-/g, '').slice(0, 12)
 export const suma = (h: string, min: number) => { const [a, b] = h.split(':').map(Number), t = Math.min(a * 60 + b + min, 23 * 60 + 45); return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` }
 export const minutos = (h?: string) => { const [a, b] = (h ?? '0:0').split(':').map(Number); return a * 60 + b }
 export const fechaLarga = (f: string) => new Date(`${f}T12:00:00`).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })
+export const fechaCorta = (f: string) => new Date(`${f}T12:00:00`).toLocaleDateString('es', { day: 'numeric', month: 'long' })
 export const hoy = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date())

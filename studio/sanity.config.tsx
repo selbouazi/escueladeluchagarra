@@ -1,4 +1,5 @@
 import { defineConfig } from 'sanity'
+import { route } from 'sanity/router'
 import { structureTool } from 'sanity/structure'
 import { esESLocale } from '@sanity/locale-es-es'
 import proyecto from './proyecto.json'
@@ -8,6 +9,7 @@ import { HomeIcon } from '@sanity/icons/Home'
 import { Inicio } from './vista/Inicio'
 import { ConVista } from './vista/ConVista'
 import { Barra } from './vista/Barra'
+import { esJefe } from './vista/quien'
 import { tema } from './vista/tema'
 import './vista/entrada'
 import escudo from '../public/img/escudo-m.webp'
@@ -26,8 +28,8 @@ export default defineConfig({
   theme: tema,
   auth: { redirectOnSingle: false, providers: (hay) => Object.entries(ENTRAR).flatMap(([name, title]) => hay.filter((p) => p.name === name).map((p) => ({ ...p, title }))) },
   studio: { components: { navbar: Barra } },
-  // Se abre en «Mi web», que es la web dibujada para tocarla; «Lista» son las pantallas de siempre
-  tools: (previas) => [{ name: 'inicio', title: 'Mi web', icon: HomeIcon, component: Inicio }, ...previas],
+  // La escuela solo tiene «Mi web» (horarios, avisos, teléfono, redes y ubicación). «Lista», con todo lo demás, es de quien hace la web
+  tools: (previas, { currentUser }) => [{ name: 'inicio', title: 'Mi web', icon: HomeIcon, component: Inicio, router: route.create('/', [route.create('/:pantalla')]) }, ...(esJefe(currentUser) ? previas : [])],
   plugins: [structureTool({ title: 'Lista', structure: estructura }), esESLocale()],
   // Fuera lo que la escuela no va a usar
   releases: { enabled: false },

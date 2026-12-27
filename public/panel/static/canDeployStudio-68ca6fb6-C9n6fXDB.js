@@ -1,1 +1,0 @@
-import{Gf as e,Sx as t,ex as n,yx as r}from"./sanity-Cj2ij-vP.js";function i(e){return!!(e?.[`sanity.project`])?.some(e=>e.grants.some(e=>e.name===`deployStudio`))}function a(a){return a.config().projectId?r(e(a).pipe(n(()=>t({})))).then(i):Promise.resolve(!1)}export{i as n,a as t};

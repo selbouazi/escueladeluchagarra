@@ -1,36 +1,47 @@
-// El panel de la escuela: seis botones grandes y la web entera para tocarla. No hay borradores ni nada de Sanity a la vista.
+// El panel de la escuela: siete botones con lo que cambia en el día a día, y en cada uno lo que hay puesto.
+// Lo demás (textos, fotos, disciplinas, datos legales) se cambia en el modo avanzado, que la escuela no ve (sanity.config.tsx).
 import { useCallback, useState, type ReactNode } from 'react'
-import { useCurrentUser } from 'sanity'
-import { IntentLink } from 'sanity/router'
+import { useClient, useCurrentUser } from 'sanity'
+import { IntentLink, useRouter, useRouterState } from 'sanity/router'
+import { REDES, enlaceRed } from '../../src/lib/redes.mjs'
 import proyecto from '../proyecto.json'
-import { VistaCtx, foto, useDatos, type Lang } from './datos'
+import { DIAS } from '../schemas/piezas'
+import { Clases } from './Clases'
+import { avisoPuesto, cierres, clasesDe, foto, hora, horario, useDatos, type Datos } from './datos'
+import { fechaCorta, guarda } from './guardar'
 import { Hoja, type Pide } from './Hoja'
-import { Crono, Aviso, Disciplinas, Donde, Infantil, Opiniones, Pie, Portada, Primera, Semana } from './Secciones'
-import './vista.css'
+import { ICONO, RED } from './iconos'
+import { esJefe } from './quien'
+import './panel.css'
 
-const S = ({ children }: { children: ReactNode }) => <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" aria-hidden="true">{children}</svg>
-const BOTONES: [string, Pide | 'clases', ReactNode][] = [
-  ['Cambiar las clases', 'clases', <S><path d="M6 11h36v31H6zM6 20h36M15 5v9M33 5v9M14 28h7M27 28h7M14 35h7" /></S>],
-  ['Cambiar a qué hora abrimos', { doc: 'apertura', tipo: 'apertura', que: '' }, <S><circle cx="24" cy="24" r="18" /><path d="M24 13v12l8 5" /></S>],
-  ['Avisar de que cerramos', { doc: 'apertura', tipo: 'apertura', campo: 'diasEspeciales', que: '' }, <S><path d="M9 22h30v20H9zM16 22v-6a8 8 0 0 1 16 0v6M24 30v5" /></S>],
-  ['Poner un aviso', { doc: 'aviso', tipo: 'aviso', que: '' }, <S><path d="M6 19v10h8l18 10V9L14 19zM39 18c3 3 3 9 0 12M15 30l3 11h6" /></S>],
-  ['Teléfono y redes', { doc: 'contacto', tipo: 'contacto', que: '' }, <S><path d="M13 4h22v40H13zM21 37h6" /></S>],
-  ['Cambiar una foto', { doc: 'fotos', tipo: 'fotos', que: '' }, <S><path d="M5 13h10l4-6h10l4 6h10v28H5z" /><circle cx="24" cy="26" r="8" /></S>],
+const COSAS: [Exclude<Pide['que'], 'clase'>, string, (d: Datos) => ReactNode][] = [
+  ['apertura', 'Horario de apertura', (d) => horario(d.apertura).map(([dias, h]) => <span key={dias}>{dias}: <strong>{h}</strong></span>)],
+  ['cierres', 'Días que cerráis', (d) => { const l = cierres(d); return l.length ? <>{l.slice(0, 3).map((e) => <span key={e._key}><strong>{fechaCorta(e.desde)}{e.hasta && e.hasta !== e.desde ? ` al ${fechaCorta(e.hasta)}` : ''}</strong>{e.tipo === 'llama' ? ': por confirmar' : e.tipo === 'horario' ? `: ${hora(e.abre)} a ${hora(e.cierra)}` : ''}</span>)}{l.length > 3 && <span>y {l.length - 3} más</span>}</> : <span>No hay ninguno apuntado</span> }],
+  ['aviso', 'Aviso en la web', (d) => avisoPuesto(d) ? <><span className="p-cita">«{d.aviso.texto.es}»</span>{d.aviso.hasta && <span>Hasta el {fechaCorta(d.aviso.hasta)}</span>}</> : <span>No hay ninguno puesto</span>],
+  ['telefono', 'Teléfono y WhatsApp', (d) => <><span><strong>{d.contacto?.telefono}</strong></span>{d.contacto?.whatsapp ? <span>WhatsApp: {d.contacto.whatsapp}</span> : <em>Falta el WhatsApp</em>}</>],
+  ['redes', 'Redes sociales', (d) => { const hay = REDES.filter((r: any) => enlaceRed(r.id, d.contacto?.redes?.[r.id])); return <><span className="p-redes">{REDES.map((r: any) => <i key={r.id} className={hay.includes(r) ? 'si' : ''}>{RED[r.id]}</i>)}</span><span>{hay.length ? hay.map((r: any) => r.nombre).join(', ') : 'No hay ninguna puesta'}</span></> }],
+  ['sitio', 'Ubicación', (d) => <><span><strong>{d.contacto?.calle}</strong></span><span>{d.contacto?.codigoPostal} {d.contacto?.localidad}</span></>],
 ]
 
 export function Inicio() {
-  const { datos: d, error } = useDatos(), [lang, setLang] = useState<Lang>('es'), [pide, setPide] = useState<Pide | null>(null), [msg, setMsg] = useState<{ t: string; des?: () => Promise<void> } | null>(null)
-  const pon = useCallback((p: Pide) => { setMsg(null); setPide(p) }, []), web = proyecto.webUrl, yo = useCurrentUser()
-  // En el plan gratis de Sanity la escuela también entra como administradora; el modo avanzado es solo para quien hace la web, que entra con GitHub
-  const jefe = yo?.provider === 'github' && yo.roles.some((r) => r.name === 'administrator')
-  const deshaz = async () => { const f = msg?.des; setMsg({ t: 'Deshaciendo…' }); try { await f?.(); setMsg({ t: 'Deshecho. Está como antes.' }) } catch { setMsg({ t: 'No se ha podido deshacer. Mira si tienes internet.', des: f }) } }
-  return <div className="v-pagina v-facil"><div className="vista">
-    <header className="v-top"><img src={foto(d?.fotos?.escudo, 'escudo').src} alt="" /><h1>¿Qué quieres cambiar?</h1>{web && <a href={web} target="_blank" rel="noopener">Ver mi web</a>}</header>
-    <ul className="v-grandes">{BOTONES.map(([n, p, i]) => <li key={n}><button type="button" disabled={!d} onClick={() => (p === 'clases' ? document.getElementById('v-clases')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) : pon(p))}>{i}<b>{n}</b></button></li>)}</ul>
-    {error && <p className="v-tira" role="alert">No hay internet o has salido de tu cuenta. Vuelve a cargar la página.</p>}
-    <div className="v-guia"><p><b>O toca lo que quieras cambiar en tu web.</b> Lo que lleva un lápiz se puede tocar.</p><div role="group" aria-label="Idioma">{(['es', 'ca'] as Lang[]).map((l) => <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>{l === 'es' ? 'Castellano' : 'Catalán'}</button>)}</div></div>
-    {d ? <VistaCtx.Provider value={{ lang, pide: pon }}><Aviso d={d} /><Portada d={d} /><Disciplinas d={d} /><div id="v-clases"><Semana d={d} /></div><Infantil d={d} /><Primera d={d} /><Opiniones d={d} /><Crono d={d} /><Donde d={d} /><Pie d={d} />{jefe && <p className="v-avanzado"><IntentLink intent="edit" params={{ id: 'textos', type: 'textos' }}>Modo avanzado</IntentLink> (solo lo ves tú; la escuela no)</p>}</VistaCtx.Provider> : !error && <p className="v-carga">Abriendo tu web…</p>}
-    {d && pide && <Hoja key={`${pide.doc}${pide.campo ?? ''}`} d={d} pide={pide} pon={pon} cierra={() => setPide(null)} hecho={(des) => { setPide(null); setMsg({ t: proyecto.seActualizaSola ? 'Guardado. En un minuto sale en la web.' : 'Guardado.', des }) }} />}
-    <div className="v-msg" role="status">{msg && <><b>{msg.t}</b>{msg.des && <button type="button" onClick={deshaz}>Deshacer</button>}<button type="button" onClick={() => setMsg(null)}>Vale</button></>}</div>
-  </div></div>
+  const { datos: d, error, refresca } = useDatos(), c = useClient({ apiVersion: '2025-02-19' }), router = useRouter(), enClases = useRouterState((s: any) => s?.pantalla === 'clases'), jefe = esJefe(useCurrentUser())
+  const [pide, setPide] = useState<Pide | null>(null), [msg, setMsg] = useState<{ t: string; mal?: boolean; des?: () => Promise<void> } | null>(null), pon = useCallback((p: Pide) => { setMsg(null); setPide(p) }, [])
+  const hecho = (des: () => Promise<void>) => { setPide(null); refresca(); setMsg({ t: proyecto.seActualizaSola ? 'Guardado. En un minuto sale en la web.' : 'Guardado.', des }) }
+  const deshaz = async () => { const f = msg?.des; setMsg({ t: 'Deshaciendo…' }); try { await f?.(); refresca(); setMsg({ t: 'Deshecho. Está como antes.' }) } catch { setMsg({ t: 'No se ha podido deshacer. Mira si tienes internet.', mal: true, des: f }) } }
+  const horarioBien = async () => { try { hecho(await guarda(c, [{ id: 'clases', tipo: 'clases', set: { confirmado: true } }])) } catch { setMsg({ t: 'No se ha guardado. Mira si tienes internet y vuelve a probar.', mal: true }) } }
+  const n = d ? DIAS.reduce((s, [i]) => s + clasesDe(d, i).length, 0) : 0
+  return <main className="p" key={String(enClases)}>
+    {enClases && d ? <Clases d={d} pon={pon} vuelve={() => router.navigate({})} bien={horarioBien} /> : <>
+      <header className="p-top"><img src={foto(d?.fotos?.escudo, 'escudo').src} alt="" /><h1>¿Qué quieres cambiar?</h1></header>
+      <ul className="p-cosas" aria-busy={!d}>
+        <li className="p-clases"><button type="button" disabled={!d} onClick={() => { setMsg(null); router.navigate({ pantalla: 'clases' }) }}>{ICONO.clases}<b>Horario de clases</b><span className="p-dato"><span>{d ? `${n} ${n === 1 ? 'clase' : 'clases'} a la semana` : 'Abriendo…'}</span></span>
+          <span className="p-tira" aria-hidden="true">{DIAS.map(([i, t]) => <span key={i}><b>{t.slice(0, 3)}</b>{d && clasesDe(d, i).map((q) => <i key={q.clave}><strong>{hora(q.de)}</strong> {q.que.nombre?.es}</i>)}</span>)}</span></button></li>
+        {COSAS.map(([que, t, dato]) => <li key={que}><button type="button" disabled={!d} onClick={() => pon({ que })}>{ICONO[que]}<b>{t}</b><span className="p-dato">{d && dato(d)}</span></button></li>)}
+      </ul>
+      <footer className="p-pie">{proyecto.webUrl && <a href={proyecto.webUrl} target="_blank" rel="noopener">Ver mi web</a>}{jefe && <p>Solo lo ves tú, la escuela no: <IntentLink intent="edit" params={{ id: 'textos', type: 'textos' }}>textos, fotos y disciplinas</IntentLink></p>}</footer>
+    </>}
+    {error && <p className="p-error" role="alert">No hay internet o has salido de tu cuenta. Vuelve a cargar la página.</p>}
+    {d && pide && <Hoja d={d} pide={pide} cierra={() => setPide(null)} hecho={hecho} />}
+    <div className={`p-msg ${msg?.mal ? 'mal' : ''}`} role="status">{msg && <><b>{msg.t}</b>{msg.des && <button type="button" onClick={deshaz}>Deshacer</button>}<button type="button" onClick={() => setMsg(null)}>Vale</button></>}</div>
+  </main>
 }

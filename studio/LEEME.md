@@ -2,29 +2,36 @@
 
 Está en la dirección de la web, en `/panel/`: https://escuela-lucha-garra.selbouazi.workers.dev/panel/. Se puede guardar en la pantalla de inicio del móvil, como una aplicación.
 
-Lo abre la escuela desde el móvil o el ordenador. Está pensado para quien no sabe de ordenadores: no hay menús, ni borradores, ni nada de Sanity a la vista.
+Lo abre la escuela desde el móvil o el ordenador. Solo tiene lo que cambia en el día a día: ni textos, ni fotos, ni diseño, ni nada de Sanity a la vista.
 
-1. **Seis botones grandes:** clases, a qué hora abrimos, avisar de que cerramos, poner un aviso, teléfono y redes, y fotos.
-2. Debajo está **la web dibujada**. Lo que lleva un lápiz se toca y se cambia.
-3. Se abre una ventana con una sola cosa y un botón: **Guardar**. Queda publicado al momento y se puede **deshacer**.
+1. **Siete botones**, y en cada uno se lee lo que hay puesto ahora.
+2. Se toca uno y se abre una ventana con una sola cosa y un botón: **Guardar**. Las clases tienen su propia pantalla, con los siete días.
+3. Queda publicado al momento y se puede **deshacer**.
 
-El *Modo avanzado* (al final de la página, solo para quien entra con GitHub, que es Suli) abre los formularios normales de Sanity, que sí tienen borradores y botón *Publicar*.
-
-## Qué se puede cambiar
-| Pantalla | Qué se cambia |
+## Qué cambia la escuela
+| Botón | Qué se cambia |
 |---|---|
-| Horario de clases | Las clases de cada día, de lunes a domingo |
-| Horario de apertura y festivos | Horas de cada día, horario partido, festivos y vacaciones |
-| Aviso en la web | Una frase arriba de todo, con fecha de inicio y de fin |
-| Disciplinas | Nombre, explicación, muñeco o foto, orden; añadir, esconder o borrar |
-| Fotos y escudo | Portada, boxeo educativo, ring y escudo |
-| Textos y opiniones | Los títulos y textos de cada sección, en castellano y catalán, y cómo sale en Google |
-| Teléfono, dirección y redes | Teléfono, WhatsApp, correo, dirección, Instagram, Facebook, TikTok, YouTube, X, nota de Google y datos legales |
+| Horario de clases | Qué clase es, qué días, a qué hora y cuánto dura |
+| Horario de apertura | Las horas de cada día, y si cierra a mediodía |
+| Días que cerráis | Festivos, vacaciones y días con otro horario |
+| Aviso en la web | Una frase arriba de todo, hasta el día que se diga |
+| Teléfono y WhatsApp | Teléfono, WhatsApp y correo |
+| Redes sociales | Instagram, Facebook, TikTok, YouTube y X |
+| Ubicación | La dirección. El mapa y «Cómo llegar» van detrás |
 
-No está en el panel: el diseño, el saco 3D, el cronómetro, los textos pequeños del formulario y las páginas legales (salvo los datos del titular).
+## Qué cambia solo Suli
+Abajo del todo sale *textos, fotos y disciplinas*, solo para quien entra con GitHub. Abre los formularios normales de Sanity, que sí tienen borradores y botón *Publicar*: los textos en castellano y catalán, cómo sale en Google, las opiniones y la nota, las fotos y el escudo, las disciplinas, los datos legales y el punto exacto del mapa.
+
+No está en ningún lado del panel: el diseño, el saco 3D, el cronómetro, los textos pequeños del formulario y las páginas legales (salvo los datos del titular).
+
+A la escuela no se le enseña, pero **no es un candado**. En el plan gratis de Sanity solo puede guardar quien es administrador, así que con su cuenta también podría entrar en sanity.io/manage. El panel no enlaza ahí y no le hace falta para nada.
 
 ## Cómo funciona
-El aspecto del panel está en `vista/`: `Inicio.tsx` (portada), `Hoja.tsx` (las ventanas de cambiar), `guardar.ts` (guardar y deshacer), `entrada.ts` (la pantalla de entrar en español; Sanity solo la tiene en inglés), `Barra.tsx` (esconde la barra de Sanity), `ConVista.tsx` (vista en el modo avanzado), `Secciones.tsx`, `vista.css` y `tema.ts`. Es una copia de las secciones de la web, no la web misma: si cambia el diseño de una sección, hay que cambiarla también ahí.
+El aspecto del panel está en `vista/`: `Inicio.tsx` (los siete botones), `Clases.tsx` (el horario de clases), `Hoja.tsx` (las ventanas), `guardar.ts` (guardar y deshacer), `quien.ts` (quién ve el modo avanzado), `entrada.ts` (la pantalla de entrar en español; Sanity solo la tiene en inglés), `iconos.tsx` y `panel.css`.
+
+Del modo avanzado: `Barra.tsx` (esconde la barra de Sanity en el panel de la escuela, y aquí pone el botón de volver), `ConVista.tsx` y `Secciones.tsx` (la web dibujada al lado del formulario) y `vista.css`. Es una copia de las secciones de la web, no la web misma: si cambia el diseño de una sección, hay que cambiarla también ahí.
+
+Cuando la escuela cambia la dirección se borra el punto exacto, y el mapa busca la dirección escrita (`src/lib/mapa.mjs`). Se puede volver a fijar en el modo avanzado, con la latitud y la longitud.
 
 Al compilar, `scripts/cms.mjs` lee lo publicado y escribe `src/data/contenido.json`. Si Sanity no responde o algo está mal rellenado, la web se queda con lo último bueno.
 

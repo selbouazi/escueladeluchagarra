@@ -1,0 +1,1 @@
+import{Gn as e,Ss as t,Yu as n,bs as r}from"./sanity-CC4mm_Vi.js";function i(i){return t(i)?`published`:r(i)?`drafts`:e(i)?n(i._id):typeof i==`string`?i:`drafts`}export{i as t};

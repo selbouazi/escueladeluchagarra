@@ -2,7 +2,6 @@
 // Cronómetro (enlace), opiniones y cómo llegar.
 import Redes from './Redes.astro'; import { fotos, texto, textos as T, negocio as n, rutas, horario, direccion, type Lang } from '../lib/web';
 const { lang } = Astro.props as { lang: Lang }; const es = lang === 'es', x = (a: string, b: string) => (es ? a : b), v = n.valoracion, t = texto(lang), f = fotos.ring;
-const { lat, lng } = n.coordenadas;
 ---
 <section class="campo opis" aria-labelledby="opi-t"><div class="marco opi"><div class="opi__f vive"><img src={f.src} srcset={`${f.peq} 800w, ${f.src} 1300w`} sizes="(max-width: 59.99rem) 100vw, 50vw" style={f.pos && `object-position:${f.pos}`} alt="" width={f.w} height={f.h} loading="lazy" /></div><div class="opi__t">
   <h2 class="titulo" id="opi-t">{t(T.opinionesTitulo)}</h2>
@@ -18,7 +17,7 @@ const { lat, lng } = n.coordenadas;
     <p class="entrada">{direccion}. {t(T.dondeTexto).replace(/N-340/g, 'N\u2060-\u2060340')}</p>
     <dl class="lineas">{horario(lang).map(([d, h]) => <div><dt>{d}</dt><dd>{h}</dd></div>)}</dl><p class="don__est" data-estado></p>
     <div class="botones"><a class="boton" href={n.googleDestino} rel="noopener">{x('Cómo llegar', 'Com arribar-hi')}</a></div><Redes /></div>
-  <div class="mapa negro" data-caja><img src={fotos.escudo.src} alt="" width={fotos.escudo.w} height={fotos.escudo.h} loading="lazy" /><p class="mapa__c">{n.direccion.calle.replace(", ", ",\u00a0")}<br />{n.direccion.localidad}</p><button type="button" class="boton" data-mapa={`https://maps.google.com/maps?q=${lat},${lng}&z=16&hl=${lang}&output=embed`}>{x('Ver el mapa aquí', 'Veure el mapa aquí')}</button><p>{x('El mapa es de Google y usa sus cookies.', 'El mapa és de Google i fa servir les seves galetes.')} <a href={rutas.cookies[lang]}>{x('Política de cookies', 'Política de galetes')}</a></p></div>
+  <div class="mapa negro" data-caja><img src={fotos.escudo.src} alt="" width={fotos.escudo.w} height={fotos.escudo.h} loading="lazy" /><p class="mapa__c">{n.direccion.calle.replace(", ", ",\u00a0")}<br />{n.direccion.localidad}</p><button type="button" class="boton" data-mapa={n.mapa(lang)}>{x('Ver el mapa aquí', 'Veure el mapa aquí')}</button><p>{x('El mapa es de Google y usa sus cookies.', 'El mapa és de Google i fa servir les seves galetes.')} <a href={rutas.cookies[lang]}>{x('Política de cookies', 'Política de galetes')}</a></p></div>
 </div></section>
 <script>
   // Un asalto de verdad sin salir de la portada; el cronómetro completo está en su página

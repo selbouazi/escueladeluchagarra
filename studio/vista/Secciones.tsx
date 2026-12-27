@@ -1,4 +1,4 @@
-// Las secciones de la web, dibujadas con lo que hay en el panel. Cada trozo que se puede cambiar es un <Toca>.
+// Modo avanzado: las secciones de la web, dibujadas con lo que hay en el panel. Cada trozo que se puede cambiar es un <Toca>.
 import { useContext, type ReactNode } from 'react'
 import { IntentLink } from 'sanity/router'
 import { DIAS } from '../schemas/piezas'
@@ -9,7 +9,6 @@ type P = { d: Datos }
 /** Un trozo que se toca para cambiarlo. `campo`: ruta dentro del documento. */
 export function Toca({ doc, tipo = doc, campo, que, boton, className = '', children }: { doc: string; tipo?: string; campo?: string; que: string; boton?: boolean; className?: string; children?: ReactNode }) {
   const c = useContext(VistaCtx), cls = `${boton ? 'v-boton' : 'v-toca'} ${className}`, titulo = `Cambiar ${que}`
-  if (c.pide) return <button type="button" className={cls} aria-label={typeof children === 'string' ? `${children}. ${titulo}` : undefined} onClick={() => c.pide!({ doc, tipo, campo, que })}>{children}</button>
   if (c.abre && c.id === doc) return campo ? <button type="button" className={cls} title={titulo} onClick={() => c.abre!(campo)}>{children}</button> : boton ? null : <span className={className}>{children}</span>
   return <IntentLink intent="edit" params={{ id: doc, type: tipo, ...(campo ? { path: campo } : {}) }} className={cls} title={titulo}>{children}</IntentLink>
 }
@@ -40,10 +39,10 @@ function Ficha({ q, d }: { q: any; d: Datos }) {
 }
 const MAS = <><i>+</i><b>Añadir</b><small>Otra disciplina</small></>
 export function Disciplinas({ d }: P) {
-  const t = useTexto(d), { pide } = useContext(VistaCtx)
+  const t = useTexto(d)
   return <section className="v-sec"><Titulo><Toca doc="textos" campo="disciplinasTitulo.es" que="el título">{t(d.textos?.disciplinasTitulo)}</Toca></Titulo>
-    <ul className="v-dis">{d.disciplinas.filter((q) => pide || !q.infantil).map((q) => <li key={q._id} className={q.oculta ? 'v-off' : ''}><Toca doc={q._id} tipo="disciplina" que={q.nombre?.es ?? 'la disciplina'}><Ficha q={q} d={d} /></Toca></li>)}
-      <li>{pide ? <button type="button" className="v-toca v-dis__mas" onClick={() => pide({ doc: '', tipo: 'disciplina', que: '' })}>{MAS}</button> : <IntentLink intent="create" params={{ type: 'disciplina' }} className="v-toca v-dis__mas">{MAS}</IntentLink>}</li></ul></section>
+    <ul className="v-dis">{d.disciplinas.filter((q) => !q.infantil).map((q) => <li key={q._id} className={q.oculta ? 'v-off' : ''}><Toca doc={q._id} tipo="disciplina" que={q.nombre?.es ?? 'la disciplina'}><Ficha q={q} d={d} /></Toca></li>)}
+      <li><IntentLink intent="create" params={{ type: 'disciplina' }} className="v-toca v-dis__mas">{MAS}</IntentLink></li></ul></section>
 }
 export function Disciplina({ d, q }: { d: Datos; q: any }) {
   const t = useTexto(d), f = foto(q.foto), T = (c: string, que: string, x: ReactNode) => <Toca doc={q._id} tipo="disciplina" campo={c} que={que}>{x}</Toca>
@@ -76,10 +75,9 @@ export function Primera({ d }: P) {
 }
 
 export function Opiniones({ d }: P) {
-  const { pide } = useContext(VistaCtx), t = useTexto(d), f = foto(d.fotos?.ring, 'ring'), v = d.contacto?.valoracion
+  const t = useTexto(d), f = foto(d.fotos?.ring, 'ring'), v = d.contacto?.valoracion
   return <section className="v-sec"><div className="v-dos"><div className="v-foto"><img src={f.src} style={f.style} alt="" /><Toca doc="fotos" campo="ring" que="la foto" boton className="v-esquina">Cambiar foto</Toca></div>
     <div><Titulo><Toca doc="textos" campo="opinionesTitulo.es" que="el título">{t(d.textos?.opinionesTitulo)}</Toca></Titulo>{(d.textos?.opiniones ?? []).map((o: any) => <blockquote key={o._key}><Toca doc="textos" campo={`opiniones[_key=="${o._key}"]`} que="la opinión">«{o.texto}»</Toca><small>{o.autor ? `${o.autor}, en Google` : 'Opinión en Google'}</small></blockquote>)}
-      {pide && (d.textos?.opiniones ?? []).length < 4 && <Toca doc="textos" campo="opiniones" que="las opiniones" boton>+ Añadir opinión</Toca>}
       <p><Toca doc="contacto" campo="valoracion.media" que="la nota de Google">Nota media: {String(v?.media ?? '?').replace('.', ',')} sobre 5, con {v?.numero ?? '?'} opiniones</Toca></p></div></div></section>
 }
 

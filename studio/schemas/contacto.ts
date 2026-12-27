@@ -23,9 +23,9 @@ export const contacto = defineType({
     texto('localidad', 'Población', { group: 'donde', validation: obligatorio }),
     texto('provincia', 'Provincia', { group: 'donde', validation: obligatorio }),
     defineField({ name: 'mapaUrl', title: 'Enlace a vuestra ficha de Google Maps', type: 'url', group: 'donde', validation: (r) => r.required().uri({ scheme: ['https'] }) }),
-    defineField({ name: 'comoLlegarUrl', title: 'Enlace del botón «Cómo llegar»', type: 'url', group: 'donde', validation: (r) => r.required().uri({ scheme: ['https'] }) }),
-    defineField({ name: 'lat', title: 'Latitud', type: 'number', group: 'donde', description: 'Punto exacto del mapa. Solo hay que tocarlo si os mudáis.', validation: (r) => r.required().min(-90).max(90) }),
-    defineField({ name: 'lng', title: 'Longitud', type: 'number', group: 'donde', validation: (r) => r.required().min(-180).max(180) }),
+    defineField({ name: 'comoLlegarUrl', title: 'Enlace del botón «Cómo llegar»', type: 'url', group: 'donde', description: 'Se usa mientras haya latitud y longitud. Si no, el botón lleva a la dirección escrita.', validation: (r) => r.required().uri({ scheme: ['https'] }) }),
+    defineField({ name: 'lat', title: 'Latitud', type: 'number', group: 'donde', description: 'Punto exacto del mapa. Se borra solo si la escuela cambia la dirección: entonces el mapa busca la dirección escrita.', validation: (r) => r.min(-90).max(90) }),
+    defineField({ name: 'lng', title: 'Longitud', type: 'number', group: 'donde', validation: (r) => r.min(-180).max(180) }),
     defineField({
       name: 'valoracion', title: 'Nota en Google', type: 'object', group: 'google', options: { columns: 3 }, description: 'Cópiala de vuestra ficha de Google de vez en cuando: no se actualiza sola.',
       fields: [
