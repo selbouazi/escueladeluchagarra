@@ -1,1 +1,0 @@
-import{Mb as e,Sb as t,Vx as n,gx as r,kd as i}from"./sanity-BqjSn5Vq.js";var a=n(),o={value:null,loading:!0};function s(){let n=a.c(2),s=i(),l;return n[0]===s?l=n[1]:(l=s.getOrganizationId().pipe(r(c),e({value:null,loading:!0})),n[0]=s,n[1]=l),t(l,o)}function c(e){return{value:e,loading:!1}}export{s as t};

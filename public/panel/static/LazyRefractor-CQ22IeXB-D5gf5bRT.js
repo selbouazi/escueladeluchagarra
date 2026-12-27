@@ -1,1 +1,0 @@
-import{Vx as e,bb as r}from"./sanity-BqjSn5Vq.js";import{n,t}from"./dist-C_Kz5fs3.js";var i=e(),a=r();function o(e){let r=i.c(5),{language:o,value:s}=e,c;if(!n(o)){let e;return r[0]===s?e=r[1]:(e=a.jsx(`code`,{children:s}),r[0]=s,r[1]=e),e}return r[2]!==o||r[3]!==s?(c=a.jsx(t,{inline:!0,language:o,value:s}),r[2]=o,r[3]=s,r[4]=c):c=r[4],c}export{o as default};
