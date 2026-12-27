@@ -124,17 +124,17 @@ const neg = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'), p
   .dudas { display: grid; gap: 1.75rem 3rem; } .dudas dt { font: 800 1.375rem/1.2 var(--f); text-wrap: balance; } .dudas dd { margin-top: .35rem; font-size: 1.125rem; line-height: 1.5; max-width: 34rem; }
   .fin { background: var(--fondo); color: var(--texto); padding-block: 3rem; } .fin .marco { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2.25rem; } .fin a:not(.boton) { display: inline-flex; align-items: center; min-height: 3rem; font-weight: 700; }
 
-  @media (min-width: 48rem) { .una .parte { grid-template-columns: auto minmax(0, 1fr); gap: 3rem; } .columnas .partes { display: flex; flex-wrap: wrap; gap: 3rem 2.5rem; } .columnas .parte { flex: 1 1 var(--movil); max-width: 24rem; align-content: start; } .columnas .fotos { justify-content: start; } .dudas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dos .parte { grid-template-columns: minmax(0, 1fr); } .dos .fotos { flex-wrap: nowrap; justify-content: start; } .dos .fotos figure { width: calc(var(--movil) + 1rem); min-width: 0; } .dos .foto { width: calc(100% - 1rem); } .carta { width: 24rem; } .mas { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; } .mas li:nth-last-child(2) a { border-bottom: 1px solid #4a4242; } }
-  @media (max-width: 23.99rem) { .cima .marco { gap: .5rem; } .cima .boton { padding-inline: .9rem; font-size: 1.1rem; } .cima__in { gap: .5rem; } .cima__in img { width: 2.4rem; } }
-  @media (min-width: 64rem) {
+  @media screen and (min-width: 48rem) { .una .parte { grid-template-columns: auto minmax(0, 1fr); gap: 3rem; } .columnas .partes { display: flex; flex-wrap: wrap; gap: 3rem 2.5rem; } .columnas .parte { flex: 1 1 var(--movil); max-width: 24rem; align-content: start; } .columnas .fotos { justify-content: start; } .dudas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dos .parte { grid-template-columns: minmax(0, 1fr); } .dos .fotos { flex-wrap: nowrap; justify-content: start; } .dos .fotos figure { width: calc(var(--movil) + 1rem); min-width: 0; } .dos .foto { width: calc(100% - 1rem); } .carta { width: 24rem; } .mas { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; } .mas li:nth-last-child(2) a { border-bottom: 1px solid #4a4242; } }
+  @media screen and (max-width: 23.99rem) { .cima .marco { gap: .5rem; } .cima .boton { padding-inline: .9rem; font-size: 1.1rem; } .cima__in { gap: .5rem; } .cima__in img { width: 2.4rem; } }
+  @media screen and (min-width: 64rem) {
     .columnas .partes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 1.75rem; } .columnas .fotos figure { flex: 1; min-width: 0; } .columnas .foto { width: min(var(--movil), 100% - 1rem); }
     .portada { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; padding-block: 4rem 6rem; } .portada .botones { display: flex; } .portada__e { display: block; width: 9rem; height: auto; } .cosas { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cosas a { padding: 1.25rem; } .qr { display: flex; align-items: center; gap: 1.25rem; margin-top: 1rem; max-width: 30rem; } .qr svg { flex: none; width: 8.5rem; stroke: none; } .qr span { display: block; margin-top: .35rem; color: var(--suave); overflow-wrap: anywhere; }
     .tarea { grid-template-columns: calc(var(--lado) + 22rem) minmax(0, 1fr); } .cabeza { padding: 4rem 2.5rem 4rem var(--lado); } .cabeza > div { position: sticky; top: calc(var(--cab) + 3rem); grid-template-columns: minmax(0, 1fr); gap: 1.1rem; } .cabeza svg { width: 4.5rem; height: 4.5rem; padding: .8rem; } .cabeza h2 { font-size: clamp(2.5rem, 1.1rem + 2.1vw, 3.6rem); } .cuerpo { padding: 4rem var(--margen) 5rem clamp(2rem, 4vw, 4.5rem); }
   }
-  @media (min-width: 80rem) { .columnas .partes { grid-template-columns: repeat(var(--n), minmax(0, 24rem)); } }
-  @media (min-width: 90rem) { .dos .parte { grid-template-columns: auto minmax(0, 1fr); gap: 2.5rem; } }
+  @media screen and (min-width: 80rem) { .columnas .partes { grid-template-columns: repeat(var(--n), minmax(0, 24rem)); } }
+  @media screen and (min-width: 90rem) { .dos .parte { grid-template-columns: auto minmax(0, 1fr); gap: 2.5rem; } }
 
-  /* En papel (y en el PDF): cuadernillo de A5, una sección por hoja */
+  /* En papel (y en el PDF): cuadernillo de A5, una sección por hoja. Los tamaños de arriba son solo de pantalla: Chrome los aplica también al hacer el PDF */
   @page { size: 148mm 210mm; margin: 0; }
   @media print {
     :root { --movil: 54mm; --margen: 11mm; --lado: 11mm; } :global(html) { font-size: 10.75pt; } :global(body) { background: #fff; font-size: 11pt; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
