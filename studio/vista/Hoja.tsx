@@ -56,7 +56,7 @@ function Clase({ d, pide }: E): Listo {
 }
 function Confirmar({ d }: E): Listo {
   const si = !!d.clases?.confirmado
-  return { titulo: si ? 'El horario está repasado' : '¿Está bien el horario de clases?', ayuda: si ? 'La web lo enseña como el de verdad.' : 'La web avisa de que es de muestra. Repásalo y, si está bien, quitamos el aviso.', cuerpo: null, tocado: true, guardar: si ? 'Volver a avisar de que es de muestra' : 'Sí, es el de verdad', cambios: () => [{ id: 'clases', tipo: 'clases', set: { confirmado: !si } }] }
+  return { titulo: si ? 'El horario está repasado' : '¿Está bien el horario de clases?', ayuda: si ? 'La web lo enseña sin avisos.' : 'La web dice que es orientativo. Repásalo y, si está bien, quitamos esa frase.', cuerpo: null, tocado: true, guardar: si ? 'Volver a decir que es orientativo' : 'Sí, está bien', cambios: () => [{ id: 'clases', tipo: 'clases', set: { confirmado: !si } }] }
 }
 
 function Apertura({ d }: E): Listo {

@@ -18,7 +18,7 @@ export const clases = defineType({
   name: 'clases', title: 'Horario de clases', type: 'document',
   description: 'Añade, cambia o quita las clases de cada día. No hace falta ponerlas en orden: la web las ordena por hora.',
   fields: [
-    defineField({ name: 'confirmado', title: 'El horario es el de verdad', type: 'boolean', initialValue: false, description: 'Actívalo cuando lo hayas repasado. Mientras esté apagado, la web avisa de que es un horario de muestra.' }),
+    defineField({ name: 'confirmado', title: 'El horario es el de verdad', type: 'boolean', initialValue: false, description: 'Actívalo cuando lo hayas repasado. Mientras esté apagado, la web dice que es orientativo.' }),
     ...DIAS.map(([name, title]) => defineField({ name, title, type: 'array', of: [defineArrayMember({ type: 'clase' })] })),
   ],
   preview: { prepare: () => ({ title: 'Horario de clases' }) },

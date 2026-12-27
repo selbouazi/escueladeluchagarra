@@ -20,5 +20,7 @@ if (web.publicado && process.argv.includes('build')) {
 }
 export default defineConfig({
   site, trailingSlash: 'always', devToolbar: { enabled: false }, build: { inlineStylesheets: 'always' },
+  // Las copias que hacen las pruebas en auditoria/ no reinician la web local
+  vite: { server: { watch: { ignored: ['**/auditoria/**'] } } },
   integrations: [sitemap({ i18n: { defaultLocale: 'es', locales: { es: 'es-ES', ca: 'ca-ES' } }, filter: (u) => !/propuesta|proposta/.test(u) })],
 });

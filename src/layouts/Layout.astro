@@ -11,20 +11,21 @@ const tx = es ? { ab: 'Abierto hasta las', abre: 'Abre', al: 'a las', hoy: 'hoy'
   : { ab: 'Obert fins a les', abre: 'Obre', al: 'a les', hoy: 'avui', man: 'demà', el: 'el', m: ['de gener', 'de febrer', 'de març', "d'abril", 'de maig', 'de juny', 'de juliol', "d'agost", 'de setembre', "d'octubre", 'de novembre', 'de desembre'], fes: 'Avui és festiu: truca abans', cer: 'Tancat', d: ['dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabte', 'diumenge'] };
 ---
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} style={ruta === 'propuesta' && !suelta ? '--barra:0rem' : undefined}>
 <head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" /><meta name="format-detection" content="telephone=no" />
   <title>{title}</title><meta name="description" content={description} />
   {(noindex || !n.publicado) && <meta name="robots" content="noindex" />}
   {!suelta && <Fragment><link rel="canonical" href={abs(rutas[ruta][lang])} /><link rel="alternate" hreflang="es" href={abs(rutas[ruta].es)} /><link rel="alternate" hreflang="ca" href={abs(rutas[ruta].ca)} /><link rel="alternate" hreflang="x-default" href={abs(rutas[ruta].es)} /></Fragment>}
   <link rel="preload" href="/fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><meta name="theme-color" content="#161313" />
+  <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" /><meta name="theme-color" content="#161313" />
   <meta property="og:type" content="website" /><meta property="og:site_name" content={n.nombre} /><meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={abs(rutas[ruta][lang])} />
   <meta property="og:image" content={abs(`/img/compartir-${lang}.jpg`)} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:locale" content={es ? 'es_ES' : 'ca_ES'} /><meta name="twitter:card" content="summary_large_image" />
   <slot name="head" />
   <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd(Astro.site!.href, lang)).replace(/</g, '\\u003c')} />
 </head>
 <body>
+  <script is:inline>/* Hasta que llega la letra, el titular no se parte: así la página no salta al cargar */ (document.fonts ? document.fonts.load('900 1em Archivo') : Promise.resolve()).catch(function () {}).then(function () { document.documentElement.classList.add('letra'); });</script>
   <a href="#contenido" class="salta">{x('Saltar al contenido', 'Salta al contingut')}</a>
   {aviso.activo && t(aviso.texto) && <p class="anuncio" data-anuncio data-desde={aviso.desde} data-hasta={aviso.hasta} hidden>{t(aviso.texto)}</p>}
   <script is:inline>(function () { var a = document.querySelector('[data-anuncio]'); if (!a) return; var h = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date()), d = a.dataset; a.hidden = !!(d.desde && h < d.desde) || !!(d.hasta && h > d.hasta); })();</script>
@@ -55,12 +56,12 @@ const tx = es ? { ab: 'Abierto hasta las', abre: 'Abre', al: 'a las', hoy: 'hoy'
       <div><h2>{x('Se entrena', "S'entrena")}</h2><ul class="pie__ul pie__dos">{disciplinas.map(({ id }) => <li><a href={id === infantil ? `${ini}#peques` : `${ini}#que-se-entrena`} data-abre={id}>{nombres[id][lang]}</a></li>)}</ul></div>
       <div><h2>{x('La web', 'El web')}</h2><ul class="pie__ul"><li><a href={rutas.cronometro[lang]}>{x('Cronómetro', 'Cronòmetre')}</a></li><li><a href={rutas.avisoLegal[lang]}>{x('Aviso legal', 'Avís legal')}</a></li><li><a href={rutas.privacidad[lang]}>{x('Privacidad', 'Privacitat')}</a></li><li><a href={rutas.cookies[lang]}>{x('Cookies', 'Galetes')}</a></li><li><a href={rutas[ruta][otro]} hreflang={otro} lang={otro}>{es ? 'Català' : 'Castellano'}</a></li></ul></div>
       <Redes clase="pie__redes" />
-      {!n.publicado && <p class="pie__nota">{x('Esto es una propuesta de diseño para la Escuela Lucha Garra. Todavía no es su web oficial.', "Això és una proposta de disseny per a l'Escuela Lucha Garra. Encara no és el seu web oficial.")} <a href={rutas.propuesta[lang]}>{x('Para la escuela: qué hace esta web', "Per a l'escola: què fa aquest web")}</a></p>}
+      {!n.publicado && <p class="pie__nota">{x(`Propuesta de web para la ${n.nombre}, pendiente de su visto bueno.`, `Proposta de web per a l'${n.nombre}, pendent del seu vistiplau.`)} <a href={rutas.propuesta[lang]}>{x('Para la escuela: qué hace y qué falta', "Per a l'escola: què fa i què falta")}</a></p>}
     </div>
   </footer>
-  <nav class="barra" aria-label={x('Llamar o pedir clase', 'Trucar o demanar classe')}>
+  {(ruta !== 'propuesta' || suelta) && <nav class="barra" aria-label={x('Llamar o pedir clase', 'Trucar o demanar classe')}>
     <a href={tel}>{x('Llamar', 'Trucar')}</a>{wa && <a href={wa} rel="noopener">WhatsApp</a>}<a href={`${ini}#primera`} class="barra__si">{t(T.boton)}</a>
-  </nav>
+  </nav>}
   <script is:inline define:vars={{ H: horas, S: diasEspeciales.map(({ desde, hasta, tipo, abre, cierra }) => [desde, hasta && hasta > desde ? hasta : desde, tipo, abre, cierra]), tx }}>
     // Estado «Abierto hasta las…» en hora de Madrid
     (function () {
@@ -101,8 +102,8 @@ const tx = es ? { ab: 'Abierto hasta las', abre: 'Abre', al: 'a las', hoy: 'hoy'
   .cab__fila { display: flex; align-items: stretch; height: var(--cab); padding-left: var(--margen); }
   .cab__logo { flex: none; width: 5.5rem; position: relative; z-index: 2; } .cab__logo img { position: absolute; top: .4rem; left: 0; width: 100%; height: auto; transform-origin: 0 0; transition: transform .35s var(--sale); }
   .cab[data-baja] .cab__logo img { transform: scale(.62); }
-  .cab__nav, .cab__hoy, .cab__len, .cab__si { display: none; }
-  .cab__menu { margin-left: auto; }
+  .cab__nav, .cab__len, .cab__si, .cab__hoy a { display: none; }
+  .cab__hoy { margin-left: auto; padding-left: .75rem; display: grid; align-content: center; text-align: right; text-wrap: balance; font-size: .9375rem; font-weight: 600; line-height: 1.25; } .cab__menu { flex: none; margin-left: .5rem; }
   .cab__menu, .cab__si { position: relative; isolation: isolate; align-items: center; padding: 0 1.75rem 0 2.5rem; font: 900 1.375rem/1 var(--f-t); font-stretch: 70%; text-transform: uppercase; text-decoration: none; white-space: nowrap; color: var(--sobre-rojo); overflow: clip; }
   .cab__menu::before, .cab__si::before { content: ''; position: absolute; z-index: -1; inset: 0 -2rem 0 .9rem; background: var(--rojo); transform: skewX(-12deg); transition: background-color .2s; } .cab__menu:focus-visible, .cab__si:focus-visible { outline-offset: -6px; }
   .cab__si:hover::before { background: var(--papel); } .cab__si:hover { color: var(--tinta); }
@@ -115,7 +116,7 @@ const tx = es ? { ab: 'Abierto hasta las', abre: 'Abre', al: 'a las', hoy: 'hoy'
     .cab__hoy { display: none; }
   }
   @media (min-width: 64rem) and (max-width: 82.49rem) { .cab__len { margin-left: auto !important; } }
-  @media (min-width: 82.5rem) { .cab__hoy { display: grid; align-content: center; justify-items: end; gap: .15rem; padding-right: .75rem; line-height: 1.2; font-size: .9375rem; color: var(--suave); } .cab__hoy a { font: 800 1.375rem/1 var(--f-t); font-stretch: 75%; color: var(--papel); text-decoration: none; font-variant-numeric: tabular-nums; } .cab__hoy a:hover { text-decoration: underline; } }
+  @media (min-width: 82.5rem) { .cab__hoy { display: grid; justify-items: end; gap: .15rem; padding-right: .75rem; line-height: 1.2; font-weight: 400; color: var(--suave); } .cab__hoy a { display: block; font: 800 1.375rem/1 var(--f-t); font-stretch: 75%; color: var(--papel); text-decoration: none; font-variant-numeric: tabular-nums; } .cab__hoy a:hover { text-decoration: underline; } }
   @media (min-width: 64rem) and (max-width: 77.99rem) { .cab__si { white-space: normal; line-height: 1.05; min-width: 9.5rem; } .cab__si span { max-width: 8.5rem; } }
   .menu { border: 0; padding: 0; margin: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; background: var(--tinta); color: var(--papel); overflow: hidden auto; overscroll-behavior: contain; }
   .menu[open] { display: grid; grid-template-rows: auto 1fr auto auto; } .menu > img { position: absolute; z-index: 0; right: -32vw; bottom: -4vh; width: 108vw; max-width: none; height: auto; opacity: .2; } .menu > :not(img) { position: relative; }
@@ -137,6 +138,7 @@ const tx = es ? { ab: 'Abierto hasta las', abre: 'Abre', al: 'a las', hoy: 'hoy'
   .barra { position: fixed; z-index: 30; inset: auto 0 0; display: grid; grid-auto-flow: column; grid-template-columns: 1fr; grid-auto-columns: 1fr; background: var(--tinta); padding-bottom: env(safe-area-inset-bottom); overflow: clip; }
   .barra:not(:has(> :nth-child(3))) { grid-template-columns: 2fr 3fr; }
   .barra a { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; text-align: center; min-height: var(--barra); padding: .25rem .5rem; color: var(--papel); font: 900 1.375rem/1 var(--f-t); font-stretch: 70%; text-transform: uppercase; text-decoration: none; } .barra a:focus-visible { outline-color: var(--papel); outline-offset: -5px; }
+  .barra:has(> :nth-child(3)) { grid-template-columns: repeat(2, minmax(max-content, 1fr)) minmax(min-content, 1.75fr); } .barra:has(> :nth-child(3)) a { font-size: clamp(1.0625rem, 4.9vw, 1.375rem); }
   .barra .barra__si::before { content: ''; position: absolute; z-index: -1; inset: 0 -2rem 0 0; background: var(--rojo); transform: skewX(-12deg); }
   @media (min-width: 60rem) { .barra { display: none; } }
 </style>

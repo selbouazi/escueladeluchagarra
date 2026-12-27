@@ -1,15 +1,15 @@
 ---
 import { fotos, lineas, negocio, texto, textos, type Lang } from '../lib/web';
-const { lang } = Astro.props as { lang: Lang }; const es = lang === 'es', x = (a: string, b: string) => (es ? a : b), t = texto(lang), T = textos, f = fotos.portada;
+const { lang } = Astro.props as { lang: Lang }; const es = lang === 'es', x = (a: string, b: string) => (es ? a : b), t = texto(lang), T = textos, f = fotos.portada, H = lineas(t(T.portadaTitular));
 ---
-<section class="portada negro" data-saco-zona aria-labelledby="por-t">
+<section class="portada negro" data-saco-zona aria-labelledby="por-t" style={`--l:${Math.max(...H.map((l) => l.length * (l.length > 13 ? 1.15 : 1)), 13)};--n:${H.length}`}>
   <div class="sala"><img src={f.peq} srcset={`${f.peq} 820w, ${f.src} 1500w`} sizes="(max-width: 59.99rem) 100vw, 62vw" style={f.pos && `object-position:${f.pos}`} alt={f.alt ? t(f.alt) : x('La nave de la escuela: el ring rojo, los sacos y el mural de Boxeo Garra', "La nau de l'escola: el ring vermell, els sacs i el mural de Boxeo Garra")} width={f.w} height={f.h} fetchpriority="high" /></div>
   <div class="marco portada__fila"><div class="portada__txt">
-    <h1 id="por-t" style={`--l:${Math.max(...lineas(t(T.portadaTitular)).map((l) => l.length * (l.length > 13 ? 1.15 : 1)), 13)}`}>{lineas(t(T.portadaTitular)).map((l) => <Fragment><span>{l}</span>{' '}</Fragment>)}</h1>
+    <h1 id="por-t">{H.map((l) => <Fragment><span>{l}</span>{' '}</Fragment>)}</h1>
     <p class="entrada">{t(T.portadaTexto)}</p>
     <div class="botones"><a class="boton" href="#primera">{t(T.boton)}</a><a class="boton boton--hueco" href="#clases">{x('Horario', 'Horari')}</a></div>
   </div></div>
-  <div class="saco" data-saco><img class="saco__quieto" src="/img/saco.webp" alt="" width="420" height="1650" /><button type="button" class="saco__golpe" data-golpe><span class="oculto">{x('Dale un golpe al saco', 'Dona un cop al sac')}</span></button></div>
+  <div class="saco" data-saco><img class="saco__quieto" src="/img/saco.webp" srcset="/img/saco-m.webp 300w, /img/saco.webp 420w" sizes="(max-width: 59.99rem) 6rem, 15rem" alt="" width="420" height="1650" /><button type="button" class="saco__golpe" data-golpe><span class="oculto">{x('Dale un golpe al saco', 'Dona un cop al sac')}</span></button></div>
   <canvas class="saco__3d" data-lienzo aria-hidden="true"></canvas>
   <p class="cuenta" data-cuenta aria-live="polite" data-uno={x('golpe', 'cop')} data-varios={x('golpes', 'cops')} data-fin={x('Ya has calentado. Ahora, aquí.', 'Ja has escalfat. Ara, aquí.')}>{x('Dale al saco', 'Pega al sac')}</p>
   <div class="banda"><div class="marco banda__fila"><span data-estado>{x('Lunes a sábado', 'De dilluns a dissabte')}</span><a class="banda__px" href="#clases" data-proxima-copia></a><a href="#donde">{negocio.direccion.calle}, {negocio.direccion.localidad}</a></div></div>
@@ -31,16 +31,23 @@ const { lang } = Astro.props as { lang: Lang }; const es = lang === 'es', x = (a
   const arma = () => { ['pointermove', 'pointerdown', 'scroll', 'keydown'].forEach((k) => addEventListener(k, carga, { once: true, passive: true })); setTimeout(carga, 3000); }; if (document.readyState === 'complete') arma(); else addEventListener('load', arma);
 </script>
 <style>
-  .portada { position: relative; overflow: clip; background: var(--tinta); color: var(--papel); display: grid; grid-template-rows: 1fr auto; --alto: calc(100svh - var(--cab) - var(--barra)); --foto: max(17rem, calc(var(--alto) - 21rem)); min-height: var(--alto); }
+  .portada { position: relative; overflow: clip; background: var(--tinta); color: var(--papel); display: grid; grid-template-rows: 1fr auto; --alto: calc(100svh - var(--cab) - var(--barra)); --letra: min(calc(210.6vw / var(--l)), 6rem); --foto: max(17rem, calc(var(--alto) - var(--letra) * .94 * var(--n) - 9.5rem)); min-height: var(--alto); }
   .sala { position: absolute; inset: 0 0 auto; height: calc(var(--foto) + 2.5rem); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4.5rem), 0 100%); } .sala img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
   .portada__fila { position: relative; z-index: 2; pointer-events: none; padding-block: calc(var(--foto) + 1.75rem) 1.5rem; } .portada__txt { display: grid; gap: 1rem; } .portada__txt > :not(h1) { pointer-events: auto; }
-  h1 { font: 900 min(calc(210.6vw / var(--l)), 6rem)/.94 var(--f-t); font-stretch: 62%; letter-spacing: -.012em; text-transform: uppercase; } h1 span { display: block; } .entrada { max-width: 30em; }
+  h1 { font: 900 var(--letra)/.94 var(--f-t); font-stretch: 62%; letter-spacing: -.012em; text-transform: uppercase; } h1 span { display: block; } :global(html:not(.letra)) h1 span { white-space: nowrap; } .entrada { max-width: 30em; }
   .saco { position: absolute; z-index: 1; --h: calc(var(--foto) * .74); height: var(--h); aspect-ratio: .37/1.18; top: calc(var(--foto) * .2); right: 5vw; } .saco__quieto { position: absolute; max-width: none; height: calc(100% * 1.65 / 1.18); width: auto; left: 50%; bottom: calc(100% * -.02 / 1.18); transform: translateX(-50%); }
   .con3d .saco__quieto { visibility: hidden; } .saco__golpe { position: absolute; inset: 0; width: 100%; touch-action: pan-y; cursor: grab; } .sobre { cursor: grab; } .sobre:active { cursor: grabbing; } .saco__golpe:focus-visible { outline-offset: 8px; }
   .saco__3d { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .cuenta { position: absolute; z-index: 3; top: calc(var(--foto) - 1.6rem); left: var(--margen); font: 900 1.25rem/1 var(--f-t); font-stretch: 70%; text-transform: uppercase; font-variant-numeric: tabular-nums; background: var(--tinta); padding: .5rem .8rem; }
   .banda { position: relative; z-index: 3; background: var(--tinta-2); padding-block: 1.05rem; font-weight: 600; } .banda__fila { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 2rem; } .banda a { text-decoration: none; } .banda a:hover { text-decoration: underline; }
-  @media (max-width: 59.99rem) { .banda a, .botones { display: none; } }
+  @media (max-width: 59.99rem) { .banda, .botones { display: none; } }
+  /* Móvil tumbado: no hay alto para poner la foto encima, así que va al lado, como en el ordenador */
+  @media (max-width: 59.99rem) and (max-height: 30rem) and (orientation: landscape) {
+    .portada { --letra: min(calc(105vw / var(--l)), calc(var(--alto) * .18)); }
+    .sala { inset: 0 0 0 auto; width: 58%; height: auto; clip-path: polygon(20% 0, 100% 0, 100% 100%, 0 100%); } .sala img { object-position: 50% 48%; }
+    .portada__fila { display: grid; align-items: center; padding-block: 2.25rem .75rem; } .portada__txt { gap: .6rem; } .entrada { max-width: 37vw; font-size: 1rem; line-height: 1.4; }
+    .saco { --h: calc(var(--alto) * .78); top: calc(var(--alto) * .1); right: 14vw; } .cuenta { top: calc(var(--alto) - 3rem); left: auto; right: calc(14vw + var(--alto) * .78 * .3136 + 1rem); }
+  }
   @media (min-width: 60rem) {
     .portada { --alto: max(calc(100svh - var(--cab)), 38rem); }
     .sala { inset: 0 0 0 auto; width: 63%; height: auto; clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%); } .sala img { object-position: 50% 48%; }

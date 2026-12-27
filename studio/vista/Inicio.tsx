@@ -20,14 +20,16 @@ const BOTONES: [string, Pide | 'clases', ReactNode][] = [
 
 export function Inicio() {
   const { datos: d, error } = useDatos(), [lang, setLang] = useState<Lang>('es'), [pide, setPide] = useState<Pide | null>(null), [msg, setMsg] = useState<{ t: string; des?: () => Promise<void> } | null>(null)
-  const pon = useCallback((p: Pide) => { setMsg(null); setPide(p) }, []), web = proyecto.webUrl, jefe = useCurrentUser()?.roles.some((r) => r.name === 'administrator')
+  const pon = useCallback((p: Pide) => { setMsg(null); setPide(p) }, []), web = proyecto.webUrl, yo = useCurrentUser()
+  // En el plan gratis de Sanity la escuela también entra como administradora; el modo avanzado es solo para quien hace la web, que entra con GitHub
+  const jefe = yo?.provider === 'github' && yo.roles.some((r) => r.name === 'administrator')
   const deshaz = async () => { const f = msg?.des; setMsg({ t: 'Deshaciendo…' }); try { await f?.(); setMsg({ t: 'Deshecho. Está como antes.' }) } catch { setMsg({ t: 'No se ha podido deshacer. Mira si tienes internet.', des: f }) } }
   return <div className="v-pagina v-facil"><div className="vista">
     <header className="v-top"><img src={foto(d?.fotos?.escudo, 'escudo').src} alt="" /><h1>¿Qué quieres cambiar?</h1>{web && <a href={web} target="_blank" rel="noopener">Ver mi web</a>}</header>
     <ul className="v-grandes">{BOTONES.map(([n, p, i]) => <li key={n}><button type="button" disabled={!d} onClick={() => (p === 'clases' ? document.getElementById('v-clases')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) : pon(p))}>{i}<b>{n}</b></button></li>)}</ul>
     {error && <p className="v-tira" role="alert">No hay internet o has salido de tu cuenta. Vuelve a cargar la página.</p>}
     <div className="v-guia"><p><b>O toca lo que quieras cambiar en tu web.</b> Lo que lleva un lápiz se puede tocar.</p><div role="group" aria-label="Idioma">{(['es', 'ca'] as Lang[]).map((l) => <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>{l === 'es' ? 'Castellano' : 'Catalán'}</button>)}</div></div>
-    {d ? <VistaCtx.Provider value={{ lang, pide: pon }}><Aviso d={d} /><Portada d={d} /><Disciplinas d={d} /><div id="v-clases"><Semana d={d} /></div><Infantil d={d} /><Primera d={d} /><Opiniones d={d} /><Crono d={d} /><Donde d={d} /><Pie d={d} />{jefe && <p className="v-avanzado"><IntentLink intent="edit" params={{ id: 'textos', type: 'textos' }}>Modo avanzado</IntentLink> (solo lo ves tú, que administras el panel)</p>}</VistaCtx.Provider> : !error && <p className="v-carga">Abriendo tu web…</p>}
+    {d ? <VistaCtx.Provider value={{ lang, pide: pon }}><Aviso d={d} /><Portada d={d} /><Disciplinas d={d} /><div id="v-clases"><Semana d={d} /></div><Infantil d={d} /><Primera d={d} /><Opiniones d={d} /><Crono d={d} /><Donde d={d} /><Pie d={d} />{jefe && <p className="v-avanzado"><IntentLink intent="edit" params={{ id: 'textos', type: 'textos' }}>Modo avanzado</IntentLink> (solo lo ves tú; la escuela no)</p>}</VistaCtx.Provider> : !error && <p className="v-carga">Abriendo tu web…</p>}
     {d && pide && <Hoja key={`${pide.doc}${pide.campo ?? ''}`} d={d} pide={pide} pon={pon} cierra={() => setPide(null)} hecho={(des) => { setPide(null); setMsg({ t: proyecto.seActualizaSola ? 'Guardado. En un minuto sale en la web.' : 'Guardado.', des }) }} />}
     <div className="v-msg" role="status">{msg && <><b>{msg.t}</b>{msg.des && <button type="button" onClick={deshaz}>Deshacer</button>}<button type="button" onClick={() => setMsg(null)}>Vale</button></>}</div>
   </div></div>

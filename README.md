@@ -25,10 +25,13 @@ La web va en Cloudflare (`wrangler.jsonc`), en la cuenta de Suli: https://escuel
 
 Cada cambio en `main` se publica solo: Cloudflare compila con `npm run build` y sube con `npx wrangler deploy`. Al guardar en el panel pasa lo mismo, con un aviso (webhook) de Sanity a Cloudflare; ver el paso 7 de `studio/LEEME.md`.
 
-Con `"publicado": false` Google no la indexa, el pie avisa de que es una propuesta y existe `/propuesta/`. Con `true`, la compilación se para si falta el dominio, el WhatsApp, el horario de clases confirmado o los datos legales.
+Con `"publicado": false` Google no la indexa, el pie dice que es una propuesta y existe `/propuesta/` (para la escuela: qué hace, cómo se lleva y qué falta). Con `true`, la compilación se para si falta el dominio, el WhatsApp, el horario de clases confirmado o los datos legales; `npm run pruebas:publicada` ensaya ese día en una copia.
+
+La seguridad y lo que guarda el navegador están en `public/_headers`. Si un día se añade algo de otra web (un vídeo, un mapa distinto), hay que darle permiso ahí, en `Content-Security-Policy`, o no se verá.
 Para enseñarla antes: `$env:SITIO='https://la-direccion'; npm run build` (así sale la imagen al pasar el enlace por WhatsApp).
 
 ## Comprobar
 - `npm run pruebas:panel`: que lo que entra en el panel sale igual en la web (no necesita cuenta de Sanity).
-- `npm run dev -- --port 4388` y, en otra ventana, `npm run pruebas`.
-- `npm run build` y `npm run auditoria`: accesibilidad, peso, enlaces y Lighthouse.
+- `npm run dev -- --port 4388` y, en otra ventana, `npm run pruebas`: lo que hace la web (saco, clases, cronómetro, formulario).
+- `npm run pruebas:publicada`: que el día que digan que sí salga la web de verdad.
+- `npm run build` y `npm run auditoria`: accesibilidad, peso, enlaces y Lighthouse, con las cabeceras de `public/_headers`.

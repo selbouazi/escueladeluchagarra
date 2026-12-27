@@ -12,6 +12,7 @@
     "imagenes": "node scripts/escudo.mjs",
     "pruebas": "node scripts/pruebas.mjs",
     "pruebas:panel": "node scripts/pruebas-panel.mjs",
+    "pruebas:publicada": "node scripts/pruebas-publicada.mjs",
     "auditoria": "node scripts/auditoria.mjs"
   },
   "dependencies": {

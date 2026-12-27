@@ -12,7 +12,7 @@ export const negocio = {
   publicado: web.publicado, propuesta: web.propuesta, nombre: K.nombre as string, otroNombre: K.otroNombre as string, telefono: K.telefono as string, telefonoInternacional: `+${internacional}`, whatsapp: telefonoInternacional(K.whatsapp) || '', email: (K.email ?? '') as string,
   direccion: { calle: K.calle as string, codigoPostal: K.codigoPostal as string, localidad: K.localidad as string, provincia: K.provincia as string, pais: 'ES' }, coordenadas: { lat: K.lat as number, lng: K.lng as number }, googleMapsUrl: K.mapaUrl as string, googleDestino: K.comoLlegarUrl as string,
   valoracion: K.valoracion as { media: number; numero: number; cinco: number },
-  legal: { titular: K.legal?.titular || '[PENDIENTE: nombre o razón social]', cif: K.legal?.nif || '[PENDIENTE: NIF]', domicilio: K.legal?.domicilio || '[PENDIENTE: domicilio]' },
+  legal: K.legal?.titular && K.legal.nif && K.legal.domicilio ? { titular: K.legal.titular as string, nif: K.legal.nif as string, domicilio: K.legal.domicilio as string } : null,
 };
 /** Solo las redes rellenas en el panel. */
 export const redes = REDES.map(({ id, nombre }) => ({ id, nombre, url: enlaceRed(id, K.redes?.[id]) })).filter((r) => r.url) as { id: string; nombre: string; url: string }[];

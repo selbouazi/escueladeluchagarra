@@ -20,9 +20,12 @@ const cu = es ? ['por la mañana', 'por la tarde', 'cuando digáis'] : ['al mat�
       <fieldset data-exp><legend>{x('Tu experiencia', 'La teva experiència')}</legend>{exp.map((e, i) => <label><input type="radio" name="exp" value={e} checked={!i} /><span>{e}</span></label>)}</fieldset>
       <fieldset data-cu><legend>{x('Cuándo te va bien', 'Quan et va bé')}</legend><label data-clase hidden><input type="radio" name="cu" value="" /><span></span></label>{cu.map((e, i) => <label><input type="radio" name="cu" value={e} checked={i === 1} /><span>{e[0].toUpperCase() + e.slice(1)}</span></label>)}</fieldset>
       <p class="err" id="f-err" role="alert"></p>
-      <button class="boton" type="submit">{n.whatsapp ? x('Abrir WhatsApp con el mensaje', 'Obrir WhatsApp amb el missatge') : x('Ver el mensaje', 'Veure el missatge')}</button>
+      <button class="boton" type="submit">{n.whatsapp ? x('Abrir WhatsApp con el mensaje', 'Obrir WhatsApp amb el missatge') : x('Preparar el mensaje', 'Preparar el missatge')}</button>
       <p class="nota">{x('La web no guarda nada de lo que escribes.', 'El web no desa res del que escrius.')} <a href={rutas.privacidad[lang]}>{x('Privacidad', 'Privacitat')}</a></p>
-      <div class="muestra" data-muestra tabindex="-1" hidden><p>{x('Así le llegaría a la escuela. El envío por WhatsApp se activa cuando confirmen su número; mientras tanto, llama:', "Així arribaria a l'escola. L'enviament per WhatsApp s'activa quan en confirmin el número; mentrestant, truca:")} <a href={tel}>{telUnido}</a></p><pre></pre></div>
+      {n.whatsapp ? <p class="hecho" role="status" data-hecho hidden>{x('Se ha abierto WhatsApp con el mensaje escrito: solo falta enviarlo. Si no se abre, llama al', "S'ha obert WhatsApp amb el missatge escrit: només cal enviar-lo. Si no s'obre, truca al")} <a href={tel}>{telUnido}</a>.</p>
+        : <div class="chat" data-chat tabindex="-1" hidden><p class="chat__t">{x('Tu mensaje está listo', 'El teu missatge està a punt')}</p><pre></pre>
+          <p>{x('Todavía no sale solo: falta conectar el WhatsApp de la escuela. Mientras tanto, llama o cópialo.', "Encara no surt sol: falta connectar el WhatsApp de l'escola. Mentrestant, truca o copia'l.")}</p>
+          <div class="botones"><a class="boton" href={tel}>{x('Llamar', 'Trucar')}</a><button type="button" class="boton boton--hueco" data-copia data-ya={x('Copiado', 'Copiat')} aria-live="polite">{x('Copiar', 'Copiar')}</button></div></div>}
     </form>
   </div>
 </section>
@@ -42,8 +45,13 @@ const cu = es ? ['por la mañana', 'por la tarde', 'cuando digáis'] : ['al mat�
     const mal = !s('nombre') ? nom : p && !/^\d{1,2}$/.test(s('edad')) ? ed : null; [nom, ed].forEach((i) => i.toggleAttribute('aria-invalid', false)); err.textContent = mal ? (mal === nom ? C.falta : C.faltaE) : '';
     if (mal) { mal.setAttribute('aria-invalid', 'true'); mal.focus(); return; }
     const m = [p ? C.holaP : C.hola, `${C.nom} ${s('nombre')}.`, ...(p ? [`${C.edad}: ${s('edad')}`] : []), `${C.que}: ${que.selectedOptions[0].textContent}`, ...(p ? [] : [`${C.exp}: ${s('exp')}`]), `${C.cu}: ${s('cu')}`].join('\n');
-    if (C.wa) { location.href = `https://wa.me/${C.wa}?text=${encodeURIComponent(m)}`; return; }
-    const c = q('[data-muestra]'); c.hidden = false; c.querySelector('pre')!.textContent = m; c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest' });
+    // En el ordenador se abre aparte, para no perder la web; en el móvil salta directo a la aplicación
+    if (C.wa) { const u = `https://wa.me/${C.wa}?text=${encodeURIComponent(m)}`, w = matchMedia('(hover: hover) and (pointer: fine)').matches ? open(u, '_blank') : null; if (w) w.opener = null; else location.href = u; q('[data-hecho]').hidden = false; return; }
+    const c = q('[data-chat]'); c.hidden = false; c.querySelector('pre')!.textContent = m; c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest' });
+  });
+  f.querySelector<HTMLButtonElement>('[data-copia]')?.addEventListener('click', async (e) => {
+    const b = e.currentTarget as HTMLButtonElement, m = q('pre'), antes = b.textContent; if (antes === b.dataset.ya) return;
+    try { await navigator.clipboard.writeText(m.textContent!); b.textContent = b.dataset.ya!; setTimeout(() => (b.textContent = antes), 2500); } catch { getSelection()?.selectAllChildren(m); }
   });
 </script>
 <style>
@@ -52,6 +60,7 @@ const cu = es ? ['por la mañana', 'por la tarde', 'cuando digáis'] : ['al mat�
   fieldset { display: flex; flex-wrap: wrap; gap: .25rem; } fieldset label { position: relative; cursor: pointer; } fieldset input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; } fieldset span { display: flex; align-items: center; min-height: 3.25rem; padding: .5rem 1.1rem; background: #fff; box-shadow: inset 0 0 0 1px #8a8281; font-weight: 500; transition: background-color .15s; }
   fieldset input:hover + span { background: var(--papel-2); } fieldset input:checked + span { background: var(--tinta); box-shadow: none; color: var(--papel); } fieldset input:focus-visible + span { outline: 3px solid var(--foco); outline-offset: 3px; position: relative; z-index: 1; }
   .par { display: grid; gap: 1.25rem; } .par input, .par select { width: 100%; min-height: 3.25rem; padding: .5rem .9rem; background: #fff; border: 1px solid #8a8281; border-radius: 0; } .par [aria-invalid='true'] { border: 2px solid var(--rojo); }
-  .err { color: var(--rojo-2); font-weight: 700; } .err:empty { display: none; } .nota { font-size: 1rem; color: var(--suave); } .muestra { background: #fff; padding: 1.5rem; display: grid; gap: 1rem; } pre { font: 500 1.0625rem/1.6 var(--f); white-space: pre-wrap; background: var(--papel-2); padding: 1rem 1.25rem; }
-  @media (min-width: 40rem) { .par { grid-template-columns: 1fr 1fr; } } @media (min-width: 60rem) { .pri { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(2rem, 4vw, 5rem); } form .boton { justify-self: start; margin-left: .4rem; } }
+  .err { color: var(--rojo-2); font-weight: 700; } .err:empty { display: none; } .nota { font-size: 1rem; color: var(--suave); } .hecho { font-weight: 600; } .chat { background: #fff; padding: clamp(1.25rem, 3vw, 1.75rem); display: grid; gap: 1.25rem; } .chat__t { font: 900 1.75rem/1 var(--f-t); font-stretch: 65%; word-spacing: .12em; text-transform: uppercase; }
+  pre { position: relative; font: 500 1.0625rem/1.6 var(--f); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--papel-2); padding: 1rem 1.25rem; margin-bottom: .75rem; } pre::after { content: ''; position: absolute; left: 0; top: 100%; width: 1.6rem; height: 1rem; background: inherit; clip-path: polygon(0 0, 100% 0, 0 100%); }
+  @media (min-width: 40rem) { .par { grid-template-columns: 1fr 1fr; } } @media (min-width: 60rem) { .pri { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(2rem, 4vw, 5rem); } form > .boton { justify-self: start; margin-left: .4rem; } }
 </style>

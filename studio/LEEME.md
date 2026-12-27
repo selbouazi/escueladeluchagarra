@@ -6,7 +6,7 @@ Lo abre la escuela desde el móvil o el ordenador. Está pensado para quien no s
 2. Debajo está **la web dibujada**. Lo que lleva un lápiz se toca y se cambia.
 3. Se abre una ventana con una sola cosa y un botón: **Guardar**. Queda publicado al momento y se puede **deshacer**.
 
-El *Modo avanzado* (al final de la página, solo para quien administra) abre los formularios normales de Sanity, que sí tienen borradores y botón *Publicar*.
+El *Modo avanzado* (al final de la página, solo para quien entra con GitHub, que es Suli) abre los formularios normales de Sanity, que sí tienen borradores y botón *Publicar*.
 
 ## Qué se puede cambiar
 | Pantalla | Qué se cambia |
@@ -35,5 +35,5 @@ Hechos el 26/12/2026: todos menos el 6. Proyecto «Garra» (`tzaw1yph`), en la c
 3. **Cargar lo que ya tiene la web:** en la raíz, `npm run carga`; en `studio/`, `npm run cargar`. No pisa lo que ya haya en el panel.
 4. **Probarlo:** en `studio/`, `npm run dev` y abrir http://localhost:3333. Para verlo en la web local, `npm run cms` en la raíz.
 5. **Publicar el panel:** `npm run deploy` en `studio/`. Queda en `https://garra-bellvei.sanity.studio` si el nombre está libre.
-6. **Invitar a la escuela:** sanity.io/manage → proyecto → *Members*.
+6. **Invitar a la escuela**, cuando digan que sí: sanity.io/manage → proyecto → *Members* → su correo, como *Administrator*. En el plan gratis los demás papeles solo miran, no cambian nada. Entran con Google o con correo y contraseña, no con GitHub: así no ven el modo avanzado. Hazlo con ellos, en su móvil, y guarda el panel en la pantalla de inicio.
 7. **Que la web se actualice sola:** cuando la web esté en un hosting, crear ahí un *deploy hook* y ponerlo en sanity.io/manage → *API* → *Webhooks* (dataset `production`; create, update y delete; método POST). Poner también la dirección de la web en `webUrl` de `proyecto.json` y volver a publicar el panel: sale el botón «Ver mi web».

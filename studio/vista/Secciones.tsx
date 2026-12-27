@@ -54,7 +54,7 @@ export function Disciplina({ d, q }: { d: Datos; q: any }) {
 export function Semana({ d }: P) {
   const c = useContext(VistaCtx), t = useTexto(d), nom = new Map(d.disciplinas.map((q) => [q._id, q]))
   return <section className="v-sec v-negro"><Titulo><Toca doc="textos" campo="clasesTitulo.es" que="el título">{t(d.textos?.clasesTitulo)}</Toca></Titulo>
-    {!d.clases?.confirmado && <p className="v-nota">La web avisa de que este horario es de muestra. Cuando esté repasado, <Toca doc="clases" campo="confirmado" que="el estado del horario">marca que es el de verdad</Toca>.</p>}
+    {!d.clases?.confirmado && <p className="v-nota">La web dice que este horario es orientativo. Cuando esté repasado, <Toca doc="clases" campo="confirmado" que="el estado del horario">quita esa frase</Toca>.</p>}
     <ol className="v-sem">{DIAS.map(([id, dia]) => <li key={id}><h4>{dia}</h4>
       {[...(d.clases?.[id] ?? [])].sort((a: any, b: any) => (a.de ?? '99').localeCompare(b.de ?? '99')).map((q: any) => { const s = nom.get(q.disciplina?._ref); return <Toca key={q._key} doc="clases" campo={`${id}[_key=="${q._key}"]`} que="esta clase" className={`v-clase ${s?.oculta ? 'v-off' : ''}`}><b>{hora(q.de)}</b><span>{s ? t(s.nombre) : 'Elige la disciplina'}</span><small>{s?.oculta ? 'Escondida' : `hasta las ${hora(q.a)}`}</small></Toca> })}
       {c.mas ? <button type="button" className="v-clase v-clase--mas" onClick={() => c.mas!(id)}>+ Añadir clase</button> : <Toca doc="clases" campo={id} que={`las clases del ${dia.toLowerCase()}`} className="v-clase v-clase--mas">+ Añadir clase</Toca>}

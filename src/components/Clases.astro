@@ -6,8 +6,7 @@ const ids = [...new Set(clases.map((c) => c.id))].sort((a, b) => clases.filter((
 ---
 <section class="campo negro" id="clases" aria-labelledby="cla-t">
   <div class="marco cla" data-cla style={`--n:${sem.length}`}>
-    <div class="cla__cab"><h2 class="titulo" id="cla-t">{t(textos.clasesTitulo)}</h2><p class="entrada">{t(textos.clasesTexto)}</p>
-      {!clasesConfirmadas && <p class="aviso">{x('Horario de muestra, hecho con carteles antiguos de la escuela. Antes de publicar la web hay que confirmarlo.', "Horari de mostra, fet amb cartells antics de l'escola. Abans de publicar el web cal confirmar-lo.")}</p>}</div>
+    <div class="cla__cab"><h2 class="titulo" id="cla-t">{t(textos.clasesTitulo)}</h2><p class="entrada">{t(textos.clasesTexto)}{!clasesConfirmadas && x(' Horario orientativo: confírmalo al pedir plaza.', " Horari orientatiu: confirma'l en demanar plaça.")}</p></div>
     <div class="filtros" role="group" aria-label={x('Filtrar por disciplina', 'Filtrar per disciplina')}><button type="button" aria-pressed="true" data-f="">{x('Todas', 'Totes')}</button>{ids.map((id) => <button type="button" aria-pressed="false" data-f={id}>{nombres[id][lang]}</button>)}</div>
     <div class="dias" role="group" aria-label={x('Elegir día', 'Triar dia')}>{(es ? ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] : ['Dl', 'Dt', 'Dc', 'Dj', 'Dv', 'Ds', 'Dg']).slice(0, sem.length).map((t, d) => <button type="button" aria-pressed="false" data-dia={d}><span aria-hidden="true">{t}</span><span class="oculto">{dias[lang][d]}</span></button>)}</div>
     <ol class="semana">{sem.map((d) => <li data-d={d}><h3>{dias[lang][d]}</h3><ul class="dia">{clases.filter((c) => c.dia === d).sort((a, b) => a.de.localeCompare(b.de)).map((c) => (
@@ -43,5 +42,5 @@ const ids = [...new Set(clases.map((c) => c.id))].sort((a, b) => clases.filter((
   .dias { display: none; }
   @media (max-width: 59.99rem) { .vacio, .uno > li:not(.ver) { display: none; } .uno { min-height: 17.5rem; align-content: start; } .cla:not(.filtrada) .dias { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: .25rem; margin-top: -.75rem; }
     .dias button { position: relative; isolation: isolate; min-height: 3.5rem; font: 900 1.5rem/1 var(--f-t); font-stretch: 68%; text-transform: uppercase; } .dias button::before { content: ''; position: absolute; z-index: -1; inset: 0 .2rem; background: var(--paso); transform: skewX(-12deg); } .dias [aria-pressed='true'] { color: var(--tinta); } .dias [aria-pressed='true']::before { background: var(--papel); } }
-  @media (min-width: 60rem) { .cla__cab { grid-template-columns: 1fr 1fr; column-gap: 4rem; align-items: end; } .cla__cab .aviso { grid-column: 1/-1; } .semana { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: .25rem; } .vacio h3 { opacity: .55; } .dia a { grid-template-columns: 1fr; gap: 0; padding: 1rem 1.1rem 1.1rem; } .dia b { font-size: 3rem; } h3 { font-size: 2.25rem; } .dia span { font-size: 1.125rem; } }
+  @media (min-width: 60rem) { .cla__cab { grid-template-columns: 1fr 1fr; column-gap: 4rem; align-items: end; } .semana { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: .25rem; } .vacio h3 { opacity: .55; } .dia a { grid-template-columns: 1fr; gap: 0; padding: 1rem 1.1rem 1.1rem; } .dia b { font-size: 3rem; } h3 { font-size: 2.25rem; } .dia span { font-size: 1.125rem; } }
 </style>
